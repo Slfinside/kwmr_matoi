@@ -4,10 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>まとい</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;600;700&family=IBM+Plex+Sans:wght@400;600;700&family=Noto+Serif+JP:wght@700&display=swap">
 <style>
 @font-face{font-family:"Matoi Matisse";src:local("FOT-MatisseElegantoPro-B"),local("FOT-MatisseEleganto Pro B");font-weight:700;font-display:swap}
 
-:root{color-scheme:light;--paper:#fff5f8;--white:#fffdfd;--ink:#33232b;--soft:#684e5a;--line:#ecd1dd;--accent:#a33461;--stage:#fbe6ee;--focus:#9f285a;--display:"Matoi Matisse","FOT-MatisseEleganto","FOT-MatisseEleganto Pro","FOT-MatisseEleganto Pro M","FOT-マティスエレガント Pro M","Hiragino Mincho ProN","Yu Mincho",serif}
+:root{color-scheme:light;--paper:#fff5f8;--white:#fffdfd;--ink:#33232b;--soft:#684e5a;--line:#ecd1dd;--accent:#a33461;--stage:#fbe6ee;--focus:#9f285a;--display:"Matoi Matisse","FOT-MatisseEleganto","FOT-MatisseEleganto Pro","FOT-MatisseEleganto Pro M","FOT-マティスエレガント Pro M","Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 "IBM Plex Sans","IBM Plex Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--focus);outline-offset:3px}header{background:var(--accent);color:white}header>div,main{max-width:1080px;margin:auto;padding:0 26px}.mast{display:flex;align-items:center;justify-content:space-between;min-height:67px;gap:15px}.brand{font:700 25px/1.2 var(--display);letter-spacing:.14em}.mast small{color:#fff2f7}main{padding-top:42px;padding-bottom:40px}h1,h2,h3,p{margin:0}.muted{color:var(--soft)}.actions,.filters{display:flex;gap:8px;flex-wrap:wrap}button{border:1px solid var(--line);border-radius:9px;padding:8px 15px;background:var(--white)}.primary,button[aria-pressed=true]{background:var(--accent);color:white;border-color:var(--accent)}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.card{text-align:left;padding:0;overflow:hidden;width:100%;transition:transform .15s}.card:hover{transform:translateY(-3px)}.art{display:block;width:100%;height:180px;object-fit:contain}.card strong,.card small{display:block;margin:0 13px}.card strong{margin-top:9px}.card small{margin-bottom:11px;color:var(--soft)}.studio{display:grid;grid-template-columns:1fr 1fr;gap:20px}.panel,dialog{border:1px solid var(--line);border-radius:16px;background:var(--white);padding:21px}.model{width:100%;height:350px;object-fit:contain;display:block;background:var(--stage);border-radius:12px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}label{display:grid;gap:4px;min-width:0}input,select,textarea{min-width:0;width:100%;border:1px solid var(--line);background:white;border-radius:8px;padding:7px}.wide{grid-column:1/-1}dialog{width:min(520px,calc(100% - 24px));max-height:calc(100% - 24px);color:var(--ink)}dialog::backdrop{background:#17231988}.dialog-head{display:flex;align-items:start;justify-content:space-between;gap:10px;margin-bottom:14px}.dialog-head button{padding:3px 12px}#notice{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:var(--accent);color:white;border-radius:10px;padding:9px 16px;width:max-content;max-width:90%;z-index:1}#notice:empty{display:none}.detail-photo{width:100%;max-height:235px;object-fit:contain;background:var(--stage);border-radius:8px}.detail-line{margin:7px 0;white-space:pre-wrap}.status{margin:10px 0;color:var(--soft)}[hidden]{display:none!important}
 @media(max-width:660px){header>div,main{padding-left:15px;padding-right:15px}main{padding-top:24px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.art{height:134px}.studio{grid-template-columns:1fr}.model{height:290px}}
 
@@ -465,6 +468,8 @@ function applyCatalogItem(item) {
 }
 
 function openEditor(item, code = '', catalogItem = null) {
+  editorSession++;
+  $('itemForm').querySelector('button[type=submit]').disabled = false;
   editing = item;
   sourceItem = item;
   const form = $('itemForm');
@@ -505,6 +510,8 @@ $('itemForm').onsubmit = async (event) => {
   const submit = form.querySelector('button[type=submit]');
   const previous = editing;
   const origin = sourceItem;
+  const session = editorSession;
+  const current = () => session === editorSession && $('editor').open;
   const fields = new FormData(form);
   const item = {id:previous?.id || 'item-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2)};
   for (const field of itemFields) item[field] = fields.get(field).trim();
@@ -519,7 +526,11 @@ $('itemForm').onsubmit = async (event) => {
     item.icon = origin?.icon || '';
     item.notes = origin?.notes || '';
     try { item.photo = photo.size ? await resizePhoto(photo) : origin?.photo || ''; }
-    catch { $('formStatus').textContent = '写真を開けませんでした。JPEGやPNGを選んでください。'; return; }
+    catch {
+      if (current()) $('formStatus').textContent = '写真を開けませんでした。JPEGやPNGを選んでください。';
+      return;
+    }
+    if (!current()) return;
     const next = previous ? items.map(other => other.id === item.id ? item : other) : [item,...items];
     try { localStorage.setItem(key,JSON.stringify(next)); }
     catch { $('formStatus').textContent = 'ブラウザに保存できませんでした。保存設定や空き容量を確認してください。'; return; }
@@ -530,7 +541,7 @@ $('itemForm').onsubmit = async (event) => {
     drawModel();
     $('editor').close();
     notify('服を保存しました');
-  } finally { submit.disabled = false; }
+  } finally { if (session === editorSession) submit.disabled = false; }
 };
 
 function lookupCatalog(code) {
@@ -575,6 +586,7 @@ for (const button of document.querySelectorAll('[data-demo]')) {
   };
 }
 document.querySelectorAll('[data-close]').forEach(button => button.onclick = () => button.closest('dialog').close());
+let editorSession = 0;
 let scannerStream;
 let scanGeneration = 0;
 
