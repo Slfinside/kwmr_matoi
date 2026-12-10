@@ -80,7 +80,7 @@ main{padding-top:25px;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 <nav class="app-nav" aria-label="メインメニュー"><div class="nav-inner">
   <button type="button" id="closetTab" aria-controls="closet" aria-current="page"><span class="nav-glyph" aria-hidden="true"><span>▦</span><img class="nav-icon" src="https://img.icons8.com/?size=50&amp;id=20623&amp;format=png&amp;color=000000" width="23" height="23" alt="" hidden></span>クローゼット</button>
   <button type="button" id="studioTab" aria-controls="studio"><span class="nav-glyph" aria-hidden="true"><span>◇</span><img class="nav-icon" src="https://img.icons8.com/?size=50&amp;id=105819&amp;format=png&amp;color=000000" width="23" height="23" alt="" hidden></span>着せ替え</button>
-  <button type="button" id="add" aria-haspopup="dialog" aria-controls="editor"><span class="nav-glyph" aria-hidden="true"><span>＋</span><img class="nav-icon" src="https://img.icons8.com/?size=50&amp;id=95749&amp;format=png&amp;color=000000" width="23" height="23" alt="" hidden></span>服を登録</button>
+  <button type="button" id="add" aria-haspopup="dialog" aria-controls="codeDialog"><span class="nav-glyph" aria-hidden="true"><span>＋</span><img class="nav-icon" src="https://img.icons8.com/?size=50&amp;id=95749&amp;format=png&amp;color=000000" width="23" height="23" alt="" hidden></span>服を登録</button>
   <button type="button" id="settingsTab" aria-controls="settings"><span class="nav-glyph" aria-hidden="true"><span>⚙</span><img class="nav-icon" src="https://img.icons8.com/?size=50&amp;id=H6C79JoP90DH&amp;format=png&amp;color=000000" width="23" height="23" alt="" hidden></span>設定</button>
 </div></nav>
 <dialog id="settingsDemo" aria-labelledby="demoTitle"><div class="dialog-head"><h2 id="demoTitle"></h2><button type="button" data-close aria-label="閉じる">×</button></div><p id="demoText"></p></dialog>
@@ -95,12 +95,15 @@ main{padding-top:25px;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 <label class="wide">QR・商品コード<input name="code" maxlength="500"></label>
 <label class="wide">服の写真<input name="photo" type="file" accept="image/*"></label>
 </div><p id="formStatus" class="status" aria-live="polite"></p><button type="submit" class="primary">保存する</button></form></dialog>
-<dialog id="codeDialog"><div class="dialog-head"><h2>QR・商品コード</h2><button type="button" data-close aria-label="閉じる">×</button></div>
+<dialog id="codeDialog"><div class="dialog-head"><h2 id="codeTitle">QRで服を登録</h2><button type="button" data-close aria-label="閉じる">×</button></div>
 <p>タグのQRから服の情報を取得します。見本IDは MAT-S-T（夏服・上衣）です。</p>
 <video id="qrVideo" class="qr-view" muted playsinline hidden></video>
-<form id="codeForm"><div class="fields"><label class="wide">コードを入力<input id="codeText" maxlength="500" placeholder="例：MAT-S-T" required></label></div>
-<div class="actions"><button class="primary">検索</button><button type="button" id="scanCamera">カメラで読む</button><button type="button" id="scanPhoto">QR画像を読む</button><button type="button" id="sampleCode">見本QRを読み取る</button><input id="qrFile" type="file" accept="image/*" hidden></div><p id="codeStatus" class="status" aria-live="polite"></p></form></dialog>
+<div class="actions"><button type="button" id="scanCamera" class="primary">カメラで読む</button><button type="button" id="scanPhoto">QR画像を読む</button><button type="button" id="takeQrPhoto" hidden>QRを撮影して読む</button><button type="button" id="sampleCode">見本QRを読み取る</button><input id="qrFile" type="file" accept="image/*" hidden><input id="qrCapture" type="file" accept="image/*" capture="environment" hidden></div>
+<p id="codeStatus" class="status" aria-live="polite"></p>
+<button type="button" id="manualAdd">服の情報を手入力</button>
+<details id="codeEntry"><summary>商品コードを手入力</summary><form id="codeForm"><div class="fields"><label class="wide">コード<input id="codeText" maxlength="500" placeholder="例：MAT-S-T" required></label></div><button type="submit">検索</button></form></details></dialog>
 <div id="notice" role="status"></div>
+<script async src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 for (const icon of document.querySelectorAll('.nav-icon')) {
@@ -553,7 +556,7 @@ function findCode(input) {
   else openEditor(null,code,catalogItem);
 }
 
-$('add').onclick = () => openEditor(null);
+$('add').onclick = () => openScanner(false);
 $('edit').onclick = () => { $('detail').close(); openEditor(active); };
 $('tryOn').onclick = () => { $('detail').close(); $(active.type).value = active.id; if (['top','bottom'].includes(active.type)) $('dress').value = ''; switchPage('studio'); };
 for (const page of Object.keys(pages)) $(page+'Tab').onclick = () => switchPage(page);
@@ -585,6 +588,10 @@ function stopCamera() {
 
 function openScanner(fromEditor) {
   codeFromEditor = fromEditor;
+  $('codeTitle').textContent = fromEditor ? 'QRで服の情報を取得' : 'QRで服を登録';
+  $('manualAdd').hidden = fromEditor;
+  $('takeQrPhoto').hidden = true;
+  $('codeEntry').open = false;
   $('codeForm').reset();
   $('codeStatus').textContent = '';
   $('codeDialog').showModal();
@@ -620,15 +627,19 @@ function matchDemoQr(pixels,width,height) {
   return '';
 }
 
-function inspectQrImage(image) {
-  const canvas = document.createElement('canvas');
-  const scale = Math.min(1,480/Math.max(image.width,image.height));
-  canvas.width = Math.max(1,Math.round(image.width*scale));
-  canvas.height = Math.max(1,Math.round(image.height*scale));
+function inspectQrImage(image, canvas = document.createElement('canvas')) {
+  const sourceWidth = image.videoWidth || image.naturalWidth || image.width;
+  const sourceHeight = image.videoHeight || image.naturalHeight || image.height;
+  if (!sourceWidth || !sourceHeight) return '';
+  const scale = Math.min(1,720/Math.max(sourceWidth,sourceHeight));
+  canvas.width = Math.max(1,Math.round(sourceWidth*scale));
+  canvas.height = Math.max(1,Math.round(sourceHeight*scale));
   const ctx = canvas.getContext('2d',{willReadFrequently:true});
   ctx.drawImage(image,0,0,canvas.width,canvas.height);
   const {width,height} = canvas;
   const pixels = ctx.getImageData(0,0,width,height).data;
+  const decoded = window.jsQR?.(pixels,width,height,{inversionAttempts:'dontInvert'});
+  if (decoded?.data) return decoded.data;
   const fullMatch = matchDemoQr(pixels,width,height);
   if (fullMatch) return fullMatch;
   // The printable labels have a clear horizontal gap between the QR and its caption.
@@ -645,6 +656,7 @@ function inspectQrImage(image) {
 }
 
 $('openCode').onclick = () => openScanner(false);
+$('manualAdd').onclick = () => { $('codeDialog').close(); openEditor(null); };
 $('scanEditor').onclick = () => openScanner(true);
 $('codeDialog').addEventListener('close',stopCamera);
 $('codeForm').onsubmit = event => { event.preventDefault(); findCode($('codeText').value); };
@@ -663,32 +675,45 @@ $('sampleCode').onclick = () => {
   if (code) findCode(code);
 };
 $('scanPhoto').onclick = () => $('qrFile').click();
-$('qrFile').onchange = async () => {
-  const file = $('qrFile').files[0];
+$('takeQrPhoto').onclick = () => $('qrCapture').click();
+$('qrFile').onchange = $('qrCapture').onchange = async event => {
+  const input = event.currentTarget;
+  const file = input.files[0];
   if (!file) return;
-  $('qrFile').value = '';
+  input.value = '';
+  stopCamera();
   const generation = scanGeneration;
   let bitmap;
   try {
-    bitmap = await createImageBitmap(file);
+    try { bitmap = await createImageBitmap(file); }
+    catch {
+      const url = URL.createObjectURL(file);
+      try {
+        bitmap = new Image();
+        bitmap.src = url;
+        await bitmap.decode();
+      } finally { URL.revokeObjectURL(url); }
+    }
     let code = '';
     try { code = (await getDetector()?.detect(bitmap))?.[0]?.rawValue || ''; } catch {}
     code ||= inspectQrImage(bitmap);
     if (generation !== scanGeneration || !$('codeDialog').open) return;
     if (code) findCode(code);
-    else $('codeStatus').textContent = 'QRが見つかりませんでした。見本PNGをそのまま選ぶか、IDを入力してください。';
+    else $('codeStatus').textContent = 'QRが見つかりませんでした。QR全体が写った明るい画像で試してください。';
   } catch {
     if (generation === scanGeneration) $('codeStatus').textContent = '画像を開けませんでした。PNGまたはJPEGを試してください。';
-  } finally { bitmap?.close(); }
+  } finally { bitmap?.close?.(); }
 };
 
 $('scanCamera').onclick = async () => {
   stopCamera();
-  const detector = getDetector();
-  if (!detector || !navigator.mediaDevices?.getUserMedia) {
-    $('codeStatus').textContent = 'この環境ではカメラ読み取りを利用できません。QR画像を選ぶか、見本QRを読み取ってください。';
+  let detector = getDetector();
+  if (!navigator.mediaDevices?.getUserMedia) {
+    $('qrCapture').click();
     return;
   }
+  $('takeQrPhoto').hidden = true;
+  const canvas = document.createElement('canvas');
   const generation = scanGeneration;
   const video = $('qrVideo');
   const current = () => generation === scanGeneration && $('codeDialog').open;
@@ -699,17 +724,22 @@ $('scanCamera').onclick = async () => {
     video.srcObject = stream;
     video.hidden = false;
     await video.play();
+    if (!current()) return;
     $('codeStatus').textContent = 'QRをカメラに向けてください。';
     while (current()) {
-      const [first] = await detector.detect(video);
+      let code = '';
+      try { code = (await detector?.detect(video))?.[0]?.rawValue || ''; }
+      catch { detector = null; }
       if (!current()) break;
-      if (first) { stopCamera(); findCode(first.rawValue); break; }
+      code ||= inspectQrImage(video, canvas);
+      if (code) { stopCamera(); findCode(code); break; }
       await new Promise(resolve => setTimeout(resolve,180));
     }
   } catch {
     if (!current()) return;
     stopCamera();
-    $('codeStatus').textContent = 'カメラを利用できませんでした。QR画像を選んでください。';
+    $('takeQrPhoto').hidden = false;
+    $('codeStatus').textContent = 'ライブカメラを開けませんでした。QRを撮影するか、画像を選んでください。';
   }
 };
 
