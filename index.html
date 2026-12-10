@@ -49,7 +49,7 @@ main{padding-top:25px;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 <div class="panel"><h2>組み合わせを選ぶ</h2><div class="fields">
 <label>トップス<select id="top"></select></label><label>ボトムス<select id="bottom"></select></label><label>羽織り<select id="outer"></select></label><label>ワンピース<select id="dress"></select></label><label>靴下<select id="socks"></select></label>
 </div><h3 class="settings-title">モデルと配色</h3><div class="fields">
-<label>骨格イメ���ジ<select id="shape"><option value="straight">ストレート</option><option value="wave">ウェーブ</option><option value="natural">ナチュラル</option></select></label>
+<label>骨格イメージ<select id="shape"><option value="straight">ストレート</option><option value="wave">ウェーブ</option><option value="natural">ナチュラル</option></select></label>
 <label>モデル<select id="figure"><option value="female">女性</option><option value="male">男性</option></select></label>
 <label>肌色<select id="skin"><option value="#e6bb9f">ライト</option><option value="#bb8667">ミディアム</option><option value="#815647">ディープ</option></select></label>
 <label>身長の目安<select id="height"><option value="150">150 cm</option><option value="160" selected>160 cm</option><option value="170">170 cm</option><option value="180">180 cm</option></select></label>
@@ -558,7 +558,7 @@ $('edit').onclick = () => { $('detail').close(); openEditor(active); };
 $('tryOn').onclick = () => { $('detail').close(); $(active.type).value = active.id; if (['top','bottom'].includes(active.type)) $('dress').value = ''; switchPage('studio'); };
 for (const page of Object.keys(pages)) $(page+'Tab').onclick = () => switchPage(page);
 const demoCopy = {
-  'ログイン':'ログイン画面の見本です。この試作品ではゲストとして利用できま��。',
+  'ログイン':'ログイン画面の見本です。この試作品ではゲストとして利用できます。',
   'アカウント作成':'アカウント登録の見本です。この画面で個人情報を入力する必要はありません。',
   'インポート':'手持ち服のデータを読み込む機能の見本です。登録済みのデータはそのままです。',
   'エクスポート':'手持ち服のデータを書き出す機能の見本です。ファイルの作成は本実装で行います。'
