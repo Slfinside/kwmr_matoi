@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>まとい</title>
+<style>
+@font-face{font-family:"Matoi Matisse";src:local("FOT-MatisseElegantoPro-B"),local("FOT-MatisseEleganto Pro B");font-weight:700;font-display:swap}
+
+:root{color-scheme:light;--paper:#fff5f8;--white:#fffdfd;--ink:#33232b;--soft:#684e5a;--line:#ecd1dd;--accent:#a33461;--stage:#fbe6ee;--focus:#9f285a;--display:"Matoi Matisse","FOT-MatisseEleganto","FOT-MatisseEleganto Pro","FOT-MatisseEleganto Pro M","FOT-マティスエレガント Pro M","Hiragino Mincho ProN","Yu Mincho",serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 "IBM Plex Sans","IBM Plex Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--focus);outline-offset:3px}header{background:var(--accent);color:white}header>div,main{max-width:1080px;margin:auto;padding:0 26px}.mast{display:flex;align-items:center;justify-content:space-between;min-height:67px;gap:15px}.brand{font:700 25px/1.2 var(--display);letter-spacing:.14em}.mast small{color:#fff2f7}main{padding-top:42px;padding-bottom:40px}h1,h2,h3,p{margin:0}.muted{color:var(--soft)}.actions,.filters{display:flex;gap:8px;flex-wrap:wrap}button{border:1px solid var(--line);border-radius:9px;padding:8px 15px;background:var(--white)}.primary,button[aria-pressed=true]{background:var(--accent);color:white;border-color:var(--accent)}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.card{text-align:left;padding:0;overflow:hidden;width:100%;transition:transform .15s}.card:hover{transform:translateY(-3px)}.art{display:block;width:100%;height:180px;object-fit:contain}.card strong,.card small{display:block;margin:0 13px}.card strong{margin-top:9px}.card small{margin-bottom:11px;color:var(--soft)}.studio{display:grid;grid-template-columns:1fr 1fr;gap:20px}.panel,dialog{border:1px solid var(--line);border-radius:16px;background:var(--white);padding:21px}.model{width:100%;height:350px;object-fit:contain;display:block;background:var(--stage);border-radius:12px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}label{display:grid;gap:4px;min-width:0}input,select,textarea{min-width:0;width:100%;border:1px solid var(--line);background:white;border-radius:8px;padding:7px}.wide{grid-column:1/-1}dialog{width:min(520px,calc(100% - 24px));max-height:calc(100% - 24px);color:var(--ink)}dialog::backdrop{background:#17231988}.dialog-head{display:flex;align-items:start;justify-content:space-between;gap:10px;margin-bottom:14px}.dialog-head button{padding:3px 12px}#notice{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:var(--accent);color:white;border-radius:10px;padding:9px 16px;width:max-content;max-width:90%;z-index:1}#notice:empty{display:none}.detail-photo{width:100%;max-height:235px;object-fit:contain;background:var(--stage);border-radius:8px}.detail-line{margin:7px 0;white-space:pre-wrap}.status{margin:10px 0;color:var(--soft)}[hidden]{display:none!important}
+@media(max-width:660px){header>div,main{padding-left:15px;padding-right:15px}main{padding-top:24px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.art{height:134px}.studio{grid-template-columns:1fr}.model{height:290px}}
+
+.model-wrap{border-radius:12px;background:var(--stage);overflow:hidden}
+.model{height:auto;max-height:510px;aspect-ratio:6/7}
+.settings-title{margin-top:16px;font-size:16px}
+.palette-preview{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:10px 0 15px}
+.swatch{width:25px;height:25px;border-radius:50%;border:1px solid #292d273b}
+@media(max-width:660px){.model{height:auto;max-height:360px}}
+.header-controls{display:flex;align-items:center;gap:14px}.theme-control{display:flex;align-items:center;gap:6px;font-size:12px}.theme-control select{width:auto;color:var(--ink);padding:4px 6px}.model-wrap{background:radial-gradient(ellipse at 50% 34%,var(--white),var(--stage) 84%)}.model{background:transparent}.model-panel{align-self:start}
+@media(max-width:420px){.mast small{display:none}}
+main{padding-top:25px;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+.mast{min-height:57px}.page-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.page-head h1{font-size:clamp(21px,4.4vw,30px);line-height:1.3}
+.page-head button{font-size:13px;padding:7px 10px}
+.app-nav{position:fixed;z-index:2;inset:auto 0 0;background:var(--white);border-top:1px solid var(--line);padding:7px 9px calc(7px + env(safe-area-inset-bottom))}
+.nav-inner{width:min(100%,640px);margin:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.app-nav button{border:0;background:transparent;color:var(--soft);font-size:clamp(10px,3.05vw,13px);padding:7px 1px;display:grid;justify-items:center;gap:2px;white-space:nowrap}
+.app-nav button[aria-current="page"]{background:var(--stage);color:var(--accent);font-weight:700}
+.nav-glyph{display:grid;place-items:center;width:23px;height:23px;font-size:20px;line-height:1}.nav-glyph>*{grid-area:1/1}.nav-icon{width:23px;height:23px;object-fit:contain}
+.settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.settings-grid h2{font-size:17px;margin-bottom:9px}
+.settings-grid .actions{margin-top:10px}
+.settings-grid details+details{margin-top:8px}.settings-grid summary{cursor:pointer}
+.settings-grid select{max-width:240px}.settings-grid a{color:var(--accent)}
+#notice{bottom:calc(86px + env(safe-area-inset-bottom))}
+#suggestion:empty{display:none}
+@media(max-width:660px){.settings-grid{grid-template-columns:1fr}.panel{padding:16px}}
+.qr-view{width:100%;max-height:260px;background:#211a20;border-radius:10px;margin:10px 0;object-fit:contain}.item-icon{padding:10px}.lookup-preview{margin:12px 0}.lookup-preview .detail-photo{height:155px}.lookup-preview p{margin-top:4px}
+</style>
+</head>
+<body>
+<header><div class="mast"><span class="brand">まとい</span><small>探究プロジェクト · グルタミン</small></div></header>
+<main>
+<div class="page-head"><h1 id="pageTitle" tabindex="-1">クローゼット</h1><button id="openCode">QR・商品コード</button></div>
+<section id="closet" aria-label="登録した服"><div class="toolbar"><div class="filters" id="filters"></div><span id="count" class="muted"></span></div><div class="grid" id="cards"></div><p id="empty" class="muted" hidden>このカテゴリに服がありません。</p></section>
+<section id="studio" class="studio" aria-label="着せ替え" hidden>
+<div class="panel model-panel"><div class="model-wrap"><canvas id="model" class="model" width="480" height="560" role="img" aria-label="服の着用イメージ"></canvas></div></div>
+<div class="panel"><h2>組み合わせを選ぶ</h2><div class="fields">
+<label>トップス<select id="top"></select></label><label>ボトムス<select id="bottom"></select></label><label>羽織り<select id="outer"></select></label><label>ワンピース<select id="dress"></select></label><label>靴下<select id="socks"></select></label>
+</div><h3 class="settings-title">モデルと配色</h3><div class="fields">
+<label>骨格イメ���ジ<select id="shape"><option value="straight">ストレート</option><option value="wave">ウェーブ</option><option value="natural">ナチュラル</option></select></label>
+<label>モデル<select id="figure"><option value="female">女性</option><option value="male">男性</option></select></label>
+<label>肌色<select id="skin"><option value="#e6bb9f">ライト</option><option value="#bb8667">ミディアム</option><option value="#815647">ディープ</option></select></label>
+<label>身長の目安<select id="height"><option value="150">150 cm</option><option value="160" selected>160 cm</option><option value="170">170 cm</option><option value="180">180 cm</option></select></label>
+<label>パーソナルカラー<select id="palette"><option value="neutral">指定なし</option><option value="spring">イエベ春</option><option value="summer">ブルベ夏</option><option value="autumn">イエベ秋</option><option value="winter">ブルベ冬</option></select></label>
+</div><div id="swatches" class="palette-preview" role="img"></div>
+<button id="suggest">合いそうな服を提案</button><p id="suggestion" class="status" aria-live="polite"></p><small class="muted">骨格は見た目のイメージです。服の色は登録した色で表示し、提案色はパーソナルカラーに合わせて切り替わります。</small></div>
+</section>
+<section id="settings" class="settings-grid" aria-label="設定" hidden>
+  <section class="panel"><h2>外観</h2>
+    <label class="theme-control">テーマ<select id="theme"><option value="pink">ピンク</option><option value="lavender">ラベンダー</option><option value="blue">ブルー</option><option value="green">グリーン</option></select></label>
+  </section>
+  <section class="panel"><h2>アカウント</h2><p class="muted">ゲストで利用中</p>
+    <div class="actions"><button type="button" data-demo="ログイン">ログイン</button><button type="button" data-demo="アカウント作成">アカウント作成</button></div>
+  </section>
+  <section class="panel"><h2>手持ち服のデータ</h2>
+    <p class="muted">登録した服はこのブラウザに保存されます。</p>
+    <div class="actions"><button type="button" data-demo="インポート">インポート</button><button type="button" data-demo="エクスポート">エクスポート</button></div>
+  </section>
+  <section class="panel"><h2>ライセンスと素材</h2>
+    <p><a href="https://icons8.com/" target="_blank" rel="noopener">下部メニューのアイコン提供元：Icons8</a></p>
+    <details><summary>フォント</summary><p>FOT-MatisseEleganto（フォントワークス）とヒラギノ（SCREENグラフィックソリューションズ）は、端末にインストール済みの場合に表示します。IBM Plex Sans・IBM Plex Sans JPは <a href="https://github.com/IBM/plex/blob/master/LICENSE.txt" target="_blank" rel="noopener">SIL Open Font License 1.1</a> で公開されています。フォントファイルは同梱していません。</p></details>
+    <details><summary>下部メニューのアイコン</summary><p>Icons8のPNG素材を、リンク付きの無料利用条件で使用しています。</p>
+    <ul><li><a href="https://icons8.com/icon/20623/closet">Closet</a>（クローゼット）</li><li><a href="https://icons8.com/icon/105819/t-shirt">T-Shirt</a>（着せ替え）</li><li><a href="https://icons8.com/icon/95749/plus-math">Plus Math</a>（服を登録）</li><li><a href="https://icons8.com/icon/H6C79JoP90DH/settings">Settings</a>（設定）</li></ul>
+    <p><a href="https://icons8.com/license">Icons8のライセンスと無料利用条件</a></p></details>
+    <details><summary>画像・イラスト</summary><p>着せ替えのシルエットと制服の見本イラストは、この試作品向けに作成しました。</p><p>デフォルトの服6着のイラストは <a href="https://github.com/jdecked/twemoji">Twemoji</a>（Twitter, Inc. および寄稿者）の素材を色変更して使用しています。<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></details>
+  </section>
+</section></main>
+<nav class="app-nav" aria-label="メインメニュー"><div class="nav-inner">
+  <button type="button" id="closetTab" aria-controls="closet" aria-current="page"><span class="nav-glyph" aria-hidden="true"><span>▦</span><img class="nav-icon" src="https://img.icons8.com/?size=50&amp;id=20623&amp;format=png&amp;color=000000" width="23" height="23" alt="" hidden></span>クローゼット</button>
+  <button type="button" id="studioTab" aria-controls="studio"><span class="nav-glyph" aria-hidden="true"><span>◇</span><img class="nav-icon" src="https://img.icons8.com/?size=50&amp;id=105819&amp;format=png&amp;color=000000" width="23" height="23" alt="" hidden></span>着せ替え</button>
+  <button type="button" id="add" aria-haspopup="dialog" aria-controls="editor"><span class="nav-glyph" aria-hidden="true"><span>＋</span><img class="nav-icon" src="https://img.icons8.com/?size=50&amp;id=95749&amp;format=png&amp;color=000000" width="23" height="23" alt="" hidden></span>服を登録</button>
+  <button type="button" id="settingsTab" aria-controls="settings"><span class="nav-glyph" aria-hidden="true"><span>⚙</span><img class="nav-icon" src="https://img.icons8.com/?size=50&amp;id=H6C79JoP90DH&amp;format=png&amp;color=000000" width="23" height="23" alt="" hidden></span>設定</button>
+</div></nav>
+<dialog id="settingsDemo" aria-labelledby="demoTitle"><div class="dialog-head"><h2 id="demoTitle"></h2><button type="button" data-close aria-label="閉じる">×</button></div><p id="demoText"></p></dialog>
+<dialog id="detail"><div class="dialog-head"><h2 id="detailTitle"></h2><button type="button" data-close aria-label="閉じる">×</button></div><div id="detailArt"></div><div id="info"></div><div class="actions"><button id="tryOn" class="primary">着せ替えで使う</button><button id="edit">編集</button></div></dialog>
+<dialog id="editor"><div class="dialog-head"><h2 id="editTitle">服を登録</h2><button type="button" data-close aria-label="閉じる">×</button></div>
+<div class="actions"><button type="button" id="scanEditor">QRで服の情報を取得</button></div><div id="lookupPreview" class="lookup-preview" hidden></div><form id="itemForm"><div class="fields">
+<label class="wide">服の名前<input name="name" maxlength="60" required></label>
+<label>カテゴリ<select name="type"><option value="top">トップス</option><option value="bottom">ボトムス</option><option value="outer">羽織り</option><option value="dress">ワンピース</option><option value="socks">靴下</option></select></label>
+<label>色<input type="color" name="color" value="#526b62"></label>
+<label>ブランド<input name="brand" maxlength="50"></label><label>サイズ<input name="size" maxlength="30"></label>
+<label class="wide">洗濯表示・お手入れメモ<textarea name="care" maxlength="260" rows="2"></textarea></label>
+<label class="wide">QR・商品コード<input name="code" maxlength="500"></label>
+<label class="wide">服の写真<input name="photo" type="file" accept="image/*"></label>
+</div><p id="formStatus" class="status" aria-live="polite"></p><button type="submit" class="primary">保存する</button></form></dialog>
+<dialog id="codeDialog"><div class="dialog-head"><h2>QR・商品コード</h2><button type="button" data-close aria-label="閉じる">×</button></div>
+<p>タグのQRから服の情報を取得します。見本IDは MAT-S-T（夏服・上衣）です。</p>
+<video id="qrVideo" class="qr-view" muted playsinline hidden></video>
+<form id="codeForm"><div class="fields"><label class="wide">コードを入力<input id="codeText" maxlength="500" placeholder="例：MAT-S-T" required></label></div>
+<div class="actions"><button class="primary">検索</button><button type="button" id="scanCamera">カメラで読む</button><button type="button" id="scanPhoto">QR画像を読む</button><button type="button" id="sampleCode">見本QRを読み取る</button><input id="qrFile" type="file" accept="image/*" hidden></div><p id="codeStatus" class="status" aria-live="polite"></p></form></dialog>
+<div id="notice" role="status"></div>
+<script>
+const $ = (id) => document.getElementById(id);
+for (const icon of document.querySelectorAll('.nav-icon')) {
+  const showIcon = () => {
+    icon.previousElementSibling.hidden = true;
+    icon.hidden = false;
+  };
+  if (icon.complete && icon.naturalWidth > 0) showIcon();
+  else icon.addEventListener('load',showIcon,{once:true});
+}
+const labels = {top:'トップス', bottom:'ボトムス', outer:'羽織り', dress:'ワンピース', socks:'靴下'};
+const uniformCatalog = {"MAT-W-T":{"name":"冬服・上衣","type":"top","color":"#18223d","brand":"制服（デモ見本）","size":"M（見本）","care":"見本データ。実際のお手入れは洗濯表示を確認。","code":"MAT-W-T","icon":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMzIgMTQ4Ij48cGF0aCBkPSJNNDggMjggMzMgMzRRMjcgMzYgMjQgNDhMMTIgMTA0IDI5IDEwOSA0MiA3MCA0MCAxMTFRNjYgMTE2IDkyIDExMUw5MCA3MCAxMDMgMTA5IDEyMCAxMDQgMTA4IDQ4UTEwNSAzNiA5OSAzNEw4NCAyOFoiIGZpbGw9IiMxODIyM2QiIHN0cm9rZT0iIzdlODg5ZCIvPjxwYXRoIGQ9Im0xNCA5NiAxNyA1LTIgOC0xNy01em04NyA1IDE3LTUgMiA4LTE3IDV6IiBmaWxsPSIjMWMyODQ3Ii8+PHBhdGggZD0ibTE2IDk5IDE0IDRtLTE1LTEgMTQgNG03My0zIDE0LTRtLTEzIDcgMTQtNCIgc3Ryb2tlPSIjZTllZGY2IiBzdHJva2Utd2lkdGg9IjEuMyIvPjxwYXRoIGQ9Ik00OCAyOFE2NiAzNSA4NCAyOEw5NiAzNCA4MCA1MCA2NiA1NyA1MiA1MCAzNiAzNFoiIGZpbGw9IiMxNzIxM2UiLz48cGF0aCBkPSJtNDMgMzQgMTIgOW0tMTAtMTEgMTIgOW0tMTAtMTEgMTIgOW0zMC01LTEyIDltMTAtMTEtMTIgOW0xMC0xMS0xMiA5IiBzdHJva2U9IiNmMmY0ZmEiIHN0cm9rZS13aWR0aD0iMS4zIi8+PHBhdGggZD0ibTYxIDUzIDEwIDAgNiAzMi0xMSA5LTExLTlaIiBmaWxsPSIjMjEyZDRiIiBzdHJva2U9IiMxMDE4MzAiLz48cGF0aCBkPSJNNzggNjVoOHY2aC04eiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjODg5NWE5IiBvcGFjaXR5PSIuNjUiLz48L3N2Zz4=","notes":"紺の長袖セーラー上衣"},"MAT-W-B":{"name":"冬服・下衣","type":"bottom","color":"#18223d","brand":"制服（デモ見本）","size":"M（見本）","care":"見本データ。実際のお手入れは洗濯表示を確認。","code":"MAT-W-B","icon":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMzIgMTQ4Ij48cGF0aCBkPSJNNDAgMjlIOTJMMTEzIDExM1E2NiAxMjMgMTkgMTEzWiIgZmlsbD0iIzE4MjIzZCIgc3Ryb2tlPSIjMTAxODJkIi8+PHBhdGggZD0iTTQwIDI5SDkyTDk1IDM4SDM3WiIgZmlsbD0iIzI2MzI0ZSIvPjxwYXRoIGQ9Ik00NCAzOCAyMi45IDExMyIgc3Ryb2tlPSIjMzU0MTViIiBzdHJva2Utd2lkdGg9IjIuMSIvPjxwYXRoIGQ9Ik01MSAzOCAzNi42IDExMyIgc3Ryb2tlPSIjMGYxNzJiIiBzdHJva2Utd2lkdGg9IjIuMSIvPjxwYXRoIGQ9Ik01OCAzOCA1MC4zIDExMyIgc3Ryb2tlPSIjMzU0MTViIiBzdHJva2Utd2lkdGg9IjIuMSIvPjxwYXRoIGQ9Ik02NSAzOCA2NC4wIDExMyIgc3Ryb2tlPSIjMGYxNzJiIiBzdHJva2Utd2lkdGg9IjIuMSIvPjxwYXRoIGQ9Ik03MiAzOCA3Ny44IDExMyIgc3Ryb2tlPSIjMzU0MTViIiBzdHJva2Utd2lkdGg9IjIuMSIvPjxwYXRoIGQ9Ik03OSAzOCA5MS41IDExMyIgc3Ryb2tlPSIjMGYxNzJiIiBzdHJva2Utd2lkdGg9IjIuMSIvPjxwYXRoIGQ9Ik04NiAzOCAxMDUuMiAxMTMiIHN0cm9rZT0iIzM1NDE1YiIgc3Ryb2tlLXdpZHRoPSIyLjEiLz48L3N2Zz4=","notes":"紺のプリーツスカート"},"MAT-W-S":{"name":"冬服・靴下","type":"socks","color":"#202331","brand":"制服（デモ見本）","size":"M（見本）","care":"見本データ。実際のお手入れは洗濯表示を確認。","code":"MAT-W-S","icon":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMzIgMTQ4Ij48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MiAwKSI+PHBhdGggZD0iTTAgMzBIMjFWOTZRMjEgMTA2IDEyIDExM0wtNSAxMjJRLTE3IDEyNS0xOCAxMTdRLTE4IDExMS0xMSAxMDdMMCA5OFoiIGZpbGw9IiMyMDIzMzEiIHN0cm9rZT0iIzhjOTZhNyIvPjxwYXRoIGQ9Ik0wIDM4SDIxIiBzdHJva2U9IiM4Yzk2YTciIG9wYWNpdHk9Ii43NSIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg5MSAwKSI+PHBhdGggZD0iTTAgMzBIMjFWOTZRMjEgMTA2IDEyIDExM0wtNSAxMjJRLTE3IDEyNS0xOCAxMTdRLTE4IDExMS0xMSAxMDdMMCA5OFoiIGZpbGw9IiMyMDIzMzEiIHN0cm9rZT0iIzhjOTZhNyIvPjxwYXRoIGQ9Ik0wIDM4SDIxIiBzdHJva2U9IiM4Yzk2YTciIG9wYWNpdHk9Ii43NSIvPjwvZz48L3N2Zz4=","notes":"濃紺のロング丈（見本）"},"MAT-S-T":{"name":"夏服・上衣","type":"top","color":"#f5f6fa","brand":"制服（デモ見本）","size":"M（見本）","care":"見本データ。実際のお手入れは洗濯表示を確認。","code":"MAT-S-T","icon":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMzIgMTQ4Ij48cGF0aCBkPSJNNDggMjggMzMgMzRRMjcgMzYgMjQgNDhMMTcgNjkgMzggNzcgNDMgNjIgNDAgMTExUTY2IDExNiA5MiAxMTFMODkgNjIgOTQgNzcgMTE1IDY5IDEwOCA0OFExMDUgMzYgOTkgMzRMODQgMjhaIiBmaWxsPSIjZjVmNmZhIiBzdHJva2U9IiM3ZTg4OWQiLz48cGF0aCBkPSJtMjAgNjAgMjAgNy0yIDEwLTIxLTh6bTcyIDcgMjAtNyAzIDktMjEgOHoiIGZpbGw9IiMxODIyM2QiLz48cGF0aCBkPSJNNDggMjhRNjYgMzUgODQgMjhMOTYgMzQgODAgNTAgNjYgNTcgNTIgNTAgMzYgMzRaIiBmaWxsPSIjMTcyMTNlIi8+PHBhdGggZD0ibTQzIDM0IDEyIDltLTEwLTExIDEyIDltLTEwLTExIDEyIDltMzAtNS0xMiA5bTEwLTExLTEyIDltMTAtMTEtMTIgOSIgc3Ryb2tlPSIjZjJmNGZhIiBzdHJva2Utd2lkdGg9IjEuMyIvPjxwYXRoIGQ9Im02MSA1MyAxMCAwIDYgMzItMTEgOS0xMS05WiIgZmlsbD0iIzIxMmQ0YiIgc3Ryb2tlPSIjMTAxODMwIi8+PHBhdGggZD0iTTc4IDY1aDh2NmgtOHoiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzg4OTVhOSIgb3BhY2l0eT0iLjY1Ii8+PC9zdmc+","notes":"白の半袖セーラー上衣"},"MAT-S-B":{"name":"夏服・下衣","type":"bottom","color":"#18223d","brand":"制服（デモ見本）","size":"M（見本）","care":"見本データ。実際のお手入れは洗濯表示を確認。","code":"MAT-S-B","icon":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMzIgMTQ4Ij48cGF0aCBkPSJNNDAgMjlIOTJMMTEzIDExM1E2NiAxMjMgMTkgMTEzWiIgZmlsbD0iIzE4MjIzZCIgc3Ryb2tlPSIjMTAxODJkIi8+PHBhdGggZD0iTTQwIDI5SDkyTDk1IDM4SDM3WiIgZmlsbD0iIzI2MzI0ZSIvPjxwYXRoIGQ9Ik00NCAzOCAyMi45IDExMyIgc3Ryb2tlPSIjMzU0MTViIiBzdHJva2Utd2lkdGg9IjIuMSIvPjxwYXRoIGQ9Ik01MSAzOCAzNi42IDExMyIgc3Ryb2tlPSIjMGYxNzJiIiBzdHJva2Utd2lkdGg9IjIuMSIvPjxwYXRoIGQ9Ik01OCAzOCA1MC4zIDExMyIgc3Ryb2tlPSIjMzU0MTViIiBzdHJva2Utd2lkdGg9IjIuMSIvPjxwYXRoIGQ9Ik02NSAzOCA2NC4wIDExMyIgc3Ryb2tlPSIjMGYxNzJiIiBzdHJva2Utd2lkdGg9IjIuMSIvPjxwYXRoIGQ9Ik03MiAzOCA3Ny44IDExMyIgc3Ryb2tlPSIjMzU0MTViIiBzdHJva2Utd2lkdGg9IjIuMSIvPjxwYXRoIGQ9Ik03OSAzOCA5MS41IDExMyIgc3Ryb2tlPSIjMGYxNzJiIiBzdHJva2Utd2lkdGg9IjIuMSIvPjxwYXRoIGQ9Ik04NiAzOCAxMDUuMiAxMTMiIHN0cm9rZT0iIzM1NDE1YiIgc3Ryb2tlLXdpZHRoPSIyLjEiLz48L3N2Zz4=","notes":"紺のプリーツスカート"},"MAT-S-S":{"name":"夏服・靴下","type":"socks","color":"#f5f6fa","brand":"制服（デモ見本）","size":"M（見本）","care":"見本データ。実際のお手入れは洗濯表示を確認。","code":"MAT-S-S","icon":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMzIgMTQ4Ij48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MiAwKSI+PHBhdGggZD0iTTAgNTVIMjFWOTZRMjEgMTA2IDEyIDExM0wtNSAxMjJRLTE3IDEyNS0xOCAxMTdRLTE4IDExMS0xMSAxMDdMMCA5OFoiIGZpbGw9IiNmNWY2ZmEiIHN0cm9rZT0iIzhjOTZhNyIvPjxwYXRoIGQ9Ik0wIDYzSDIxIiBzdHJva2U9IiM4Yzk2YTciIG9wYWNpdHk9Ii43NSIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg5MSAwKSI+PHBhdGggZD0iTTAgNTVIMjFWOTZRMjEgMTA2IDEyIDExM0wtNSAxMjJRLTE3IDEyNS0xOCAxMTdRLTE4IDExMS0xMSAxMDdMMCA5OFoiIGZpbGw9IiNmNWY2ZmEiIHN0cm9rZT0iIzhjOTZhNyIvPjxwYXRoIGQ9Ik0wIDYzSDIxIiBzdHJva2U9IiM4Yzk2YTciIG9wYWNpdHk9Ii43NSIvPjwvZz48L3N2Zz4=","notes":"白のショート丈"},"MAT-H-D":{"name":"盛夏服・ワンピース","type":"dress","color":"#a9bee0","brand":"制服（デモ見本）","size":"M（見本）","care":"見本データ。実際のお手入れは洗濯表示を確認。","code":"MAT-H-D","icon":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMzIgMTQ4Ij48cGF0aCBkPSJNNTQgMTlRNjYgMjggNzggMTlMOTIgMjNRMTAyIDI5IDEwNSA0Nkw5MCA1MSA4NSA0MiA4MiA2NCAxMDMgMTI5UTY2IDEzOCAyOSAxMjlMNTAgNjQgNDcgNDIgNDIgNTEgMjcgNDYgMzMgMzFRMzcgMjUgNTQgMTlaIiBmaWxsPSIjYTliZWUwIiBzdHJva2U9IiM2Yzg4YWYiLz48cGF0aCBkPSJNNTQgMTlRNjYgMjggNzggMTlMODQgMjMgNzQgMzNRNjggMzEgNjYgMjZRNjQgMzEgNTggMzNMNDggMjNaIiBmaWxsPSIjYjljY2U4IiBzdHJva2U9IiM2Yzg4YWYiLz48cGF0aCBkPSJNNDcgNjVIODVMODggNzFINDRaIiBmaWxsPSIjOTRhY2QzIiBzdHJva2U9IiM3MThhYjAiLz48Y2lyY2xlIGN4PSI2NiIgY3k9IjY4IiByPSI0IiBmaWxsPSJub25lIiBzdHJva2U9IiMyNTM2NTgiIHN0cm9rZS13aWR0aD0iMS43Ii8+PHBhdGggZD0iTTY2IDMzVjY0TTU1IDc0bC03IDU3bTI5LTU3IDcgNTdNNjYgNzV2NTciIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzc4OTRiZCIvPjxnIGZpbGw9IiMyNTM2NTgiPjxjaXJjbGUgY3g9IjY2IiBjeT0iMzciIHI9IjEuOCIvPjxjaXJjbGUgY3g9IjY2IiBjeT0iNDYiIHI9IjEuOCIvPjxjaXJjbGUgY3g9IjY2IiBjeT0iNTUiIHI9IjEuOCIvPjwvZz48L3N2Zz4=","notes":"淡いブルーの半袖ワンピース"},"MAT-H-S":{"name":"盛夏服・靴下","type":"socks","color":"#f5f6fa","brand":"制服（デモ見本）","size":"M（見本）","care":"見本データ。実際のお手入れは洗濯表示を確認。","code":"MAT-H-S","icon":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMzIgMTQ4Ij48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1MiAwKSI+PHBhdGggZD0iTTAgNTVIMjFWOTZRMjEgMTA2IDEyIDExM0wtNSAxMjJRLTE3IDEyNS0xOCAxMTdRLTE4IDExMS0xMSAxMDdMMCA5OFoiIGZpbGw9IiNmNWY2ZmEiIHN0cm9rZT0iIzhjOTZhNyIvPjxwYXRoIGQ9Ik0wIDYzSDIxIiBzdHJva2U9IiM4Yzk2YTciIG9wYWNpdHk9Ii43NSIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg5MSAwKSI+PHBhdGggZD0iTTAgNTVIMjFWOTZRMjEgMTA2IDEyIDExM0wtNSAxMjJRLTE3IDEyNS0xOCAxMTdRLTE4IDExMS0xMSAxMDdMMCA5OFoiIGZpbGw9IiNmNWY2ZmEiIHN0cm9rZT0iIzhjOTZhNyIvPjxwYXRoIGQ9Ik0wIDYzSDIxIiBzdHJva2U9IiM4Yzk2YTciIG9wYWNpdHk9Ii43NSIvPjwvZz48L3N2Zz4=","notes":"白のショート丈"}};
+const demoQrPatterns = {"MAT-W-T":["111111100101101111111","100000100111001000001","101110101101101011101","101110100101001011101","101110100010101011101","100000100000101000001","111111101010101111111","000000001101100000000","111011111111011000100","111001010000001101010","100111110100100011111","010010011100001100000","011001100110101111110","000000001101010000010","111111101011011110111","100000101011110001001","101110101111011100011","101110100010001110110","101110101000100011101","100000101110001010010","111111101100101111111"],"MAT-W-B":["111111100101101111111","100000100111001000001","101110101101101011101","101110100101001011101","101110100010101011101","100000100000101000001","111111101010101111111","000000001101100000000","111011111111011000100","010011010100001101010","110110101000100011111","110000000010001110000","010100101010101011110","000000001011010100010","111111101111011110111","100000101001110001001","101110101101011100011","101110100000001110110","101110101100100011101","100000101100001010010","111111101000101111111"],"MAT-W-S":["111111100101101111111","100000100111001000001","101110101101101011101","101110100101001011101","101110100010101011101","100000100000101000001","111111101010101111111","000000001101100000000","111011111111011000100","110000000010001101010","011001111010100011111","100001011100001010000","001100101000101011110","000000001101010000010","111111101101011110111","100000101001110001001","101110101111011100011","101110100110001110110","101110101100100011101","100000101000001010010","111111101010101111111"],"MAT-S-T":["111111100101101111111","100000100111001000001","101110101101101011101","101110100101001011101","101110100010101011101","100000100000101000001","111111101010101111111","000000001101100000000","111011111111011000100","101111001110001101010","011100111110100011111","101100000000001100000","110000110000101111110","000000001011010000010","111111101011011110111","100000101111110001001","101110101011011100011","101110100000001110110","101110101010100011101","100000101010001010010","111111101100101011111"],"MAT-S-B":["111111100101101111111","100000100111001000001","101110101101101011101","101110100101001011101","101110100010101011101","100000100000101000001","111111101010101111111","000000001101100000000","111011111111011000100","000101001010001101010","001101100010100011111","001110011110001110000","111101111100101011110","000000001101010100010","111111101111011110111","100000101101110001001","101110101001011100011","101110100010001110110","101110101110100011101","100000101000001010010","111111101000101011111"],"MAT-S-S":["111111100101101111111","100000100111001000001","101110101101101011101","101110100101001011101","101110100010101011101","100000100000101000001","111111101010101111111","000000001101100000000","111011111111011000100","100110011100001101010","100010110000100011111","011111000000001010000","100101111110101011110","000000001011010000010","111111101101011110111","100000101101110001001","101110101011011100011","101110100100001110110","101110101110100011101","100000101100001010010","111111101010101011111"],"MAT-H-D":["111111100101101111111","100000100111001000001","101110101101101011101","101110100101001011101","101110100010101011101","100000100000101000001","111111101010101111111","000000001101100000000","111011111111011000100","010110011010001101010","000110101010100011111","010101010110001100000","001111111110101111110","000000001011010100010","111111101101011110111","100000101001110001001","101110101101011100011","101110100110001110110","101110101000100011101","100000101110001100010","111111101100101000111"],"MAT-H-S":["111111100101101111111","100000100111001000001","101110101101101011101","101110100101001011101","101110100010101011101","100000100000101000001","111111101010101111111","000000001101100000000","111011111111011000100","101000011110001101010","101000101000100011111","110111011110001010000","110111100110101011110","000000001101010000010","111111101001011110111","100000101001110001001","101110101111011100011","101110100000001110110","101110101010100011101","100000101000001100010","111111101010101000111"]};
+const samples = [
+  {id:'tee',name:'アイボリーのTシャツ',type:'top',color:'#eee6d1',brand:'サンプル',size:'M',care:'洗濯機で40℃まで。日陰でつり干し。',code:'MAT-101'},
+  {id:'denim',name:'ストレートデニム',type:'bottom',color:'#52728b',brand:'サンプル',size:'S',care:'裏返しにして洗濯。色移りに注意。',code:'MAT-102'},
+  {id:'jacket',name:'セージのカーディガン',type:'outer',color:'#7d9277',brand:'サンプル',size:'M',care:'手洗い。形を整えて平干し。',code:'MAT-103'},
+  {id:'shirt',name:'ボルドーのカットソー',type:'top',color:'#893e4e',brand:'サンプル',size:'L',care:'洗濯ネットを使用。',code:'MAT-104'},
+  {id:'pants',name:'チャコールのパンツ',type:'bottom',color:'#414649',brand:'サンプル',size:'M',care:'洗濯機の弱水流で洗う。',code:'MAT-105'},
+  {id:'coat',name:'キャメルのジャケット',type:'outer',color:'#ad8056',brand:'サンプル',size:'M',care:'クリーニング店に相談。',code:'MAT-106'}
+];
+const sampleArtwork = {"tee":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNiAzNiI+PHBhdGggZmlsbD0iI2I4YWE5MSIgZD0iTTExIDJDOCAyIDAgNCAwIDZzMSA3IDIgOSA4IDAgOS0xIDItMTIgMC0xMnoiLz48cGF0aCBmaWxsPSIjZWVlNmQxIiBkPSJNMSA0LjcxN0MuMzUyIDUuMDg4IDAgNS41NjUgMCA2YzAgMiAxIDcgMiA5IC4yODEuNTYyIDEuMDM5Ljc3NyAyIC44NUMzIDEzIDIgOSAxIDQuNzE3eiIvPjxwYXRoIGZpbGw9IiNiOGFhOTEiIGQ9Ik0yNSAyYzMgMCAxMSAyIDExIDRzLTEgNy0yIDktOCAwLTktMS0yLTEyIDAtMTJ6Ii8+PHBhdGggZmlsbD0iI2VlZTZkMSIgZD0iTTM1IDQuNzE3Yy42NDguMzcxIDEgLjg0OCAxIDEuMjgzIDAgMi0xIDctMiA5LS4yODEuNTYyLTEuMDM5Ljc3Ny0yIC44NUMzMyAxMyAzNCA5IDM1IDQuNzE3eiIvPjxwYXRoIGZpbGw9IiNiOGFhOTEiIGQ9Ik0yNSAyaC0xLjA2OEMyMy41MTUgMy42OTUgMjEuMDIxIDUgMTggNXMtNS41MTUtMS4zMDUtNS45MzItM0gxMUM4Ljc5MSAyIDYgMy43OTEgNiA2YzAgMCAwIDIwLTEgMjRzMS43OTEgNCA0IDRoMThjMi4yMDkgMCA1IDAgNC00UzMwIDYgMzAgNmMwLTIuMjA5LTIuNzkxLTQtNS00eiIvPjxwYXRoIGZpbGw9IiNlZWU2ZDEiIGQ9Ik0xOCA3YzMuODY2IDAgNy0yLjIzOSA3LTVoLTEuMDY4QzIzLjUxNSAzLjY5NSAyMS4wMjEgNSAxOCA1cy01LjUxNS0xLjMwNS01LjkzMi0zSDExYzAgMi43NjEgMy4xMzQgNSA3IDV6Ii8+PC9zdmc+","denim":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNiAzNiI+PHBhdGggZmlsbD0iIzUyNzI4YiIgZD0iTTIwLjE4MiAwSDEwdjQuNTY4TDMuODE4IDMzLjY4MiAxMS41NDUgMzZsNi40MS0yMy4xODJ6Ii8+PHBhdGggZmlsbD0iIzUyNzI4YiIgZD0iTTE1LjgxOCAwSDI2djQuNTY4bDYuMTgyIDI5LjExNEwyNC40NTQgMzZsLTYuNDA5LTIzLjE4MnoiLz48cGF0aCBmaWxsPSIjMjY5IiBkPSJNMTAgMmgxNnYySDEwem05IDEwaC0ybC00LTJoMTB6Ii8+PHBhdGggZmlsbD0iIzI2OSIgZD0iTTEyIDBoMnYzaC0yem0xMCAwaDJ2M2gtMnptLTYgNGgydjdoLTJ6Ii8+PC9zdmc+","jacket":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNiAzNiI+PHBhdGggZmlsbD0iIzdkOTI3NyIgZD0iTTMwIDljLTEtMi01LTQtNy00IDAgMCAxLjE5NC0yLjE3NC0xLTMtLjk4Ny0uMzcyLTItLjUtNC0uNS0xLjYxNSAwLTMuMDEzLjEyOC00IC41LTIuMTk0LjgyNi0xIDMtMSAzLTIgMC02IDItNyA0UzEgMzAuOTY5IDEgMzQuNWMwIDEgNC42MzIgMS40MyA1IC41Ljc5MS0yIDMtMTYgMy0xNnYxNWMwIDIgNSAxIDkgMXM5IDEgOS0xVjE5czIuNTI1IDE1LjEyIDMgMTZjLjQ5OS45MjMgNSAuNSA1LS41QzM1IDMwLjk2OSAzMSAxMSAzMCA5eiIvPjxwYXRoIGZpbGw9IiMyNjkiIGQ9Ik0xNCAzYzAtLjU1MiAwLTEgNC0xczQgLjQ0OCA0IDEtMS43OTEgMi00IDItNC0xLjQ0OC00LTJ6Ii8+PHBhdGggZmlsbD0iIzUyNjk0ZSIgZD0iTTE4IDM0LjVjLS4yNzYgMC0uNS0uMjI0LS41LS41VjZjMC0uMjc2LjIyNC0uNS41LS41cy41LjIyNC41LjV2MjhjMCAuMjc2LS4yMjQuNS0uNS41em0tNC4zNzUtLjk3MmMtMS43OTQgMC0zLjU2NC0uMTc3LTMuNjc1LS4xODgtLjI3NS0uMDI3LS40NzUtLjI3Mi0uNDQ3LS41NDguMDI4LS4yNzMuMjczLS40NzkuNTQ4LS40NDYuMDQxLjAwMyA0LjA0NC40MDEgNS45ODUuMDA3LjI3Mi0uMDU1LjUzNS4xMTkuNTkuMzkxLjA1NS4yNzEtLjExOS41MzQtLjM5LjU5LS43Mi4xNDUtMS42NjkuMTk0LTIuNjExLjE5NHptLS45Ny0zLjA4NGMtMS4zNzggMC0yLjYyNy0uMDc5LTIuODgxLS4wOTYtLjI3NS0uMDE5LS40ODQtLjI1Ny0uNDY1LS41MzIuMDE5LS4yNzUuMjQ2LS40OS41MzMtLjQ2NiAxLjMyMy4wODkgNS4wMDIuMjIzIDYuMTA5LS4yMTkuMjU3LS4xMDIuNTQ3LjAyMS42NS4yNzguMTAzLjI1Ny0uMDIyLjU0OC0uMjc5LjY0OS0uNzYzLjMwNi0yLjI4LjM4Ni0zLjY2Ny4zODZ6bTEuMjE3LTMuMTc5Yy0xLjY1IDAtMy41NTEtLjE0My00LjEwNS0uMTg4LS4yNzUtLjAyMi0uNDgtLjI2NC0uNDU4LS41MzguMDIzLS4yNzUuMjY4LS40NzkuNTM5LS40NTggMi41NzQuMjA4IDUuNTQ5LjI3NSA2LjA3Mi4wMjQuMjUtLjExOS41NDgtLjAxNC42NjcuMjM1cy4wMTQuNTQ4LS4yMzUuNjY3Yy0uNDA5LjE5Ni0xLjM5LjI1OC0yLjQ4LjI1OHptLS4wMzktMy4wOWMtMS43NyAwLTMuNzUtLjIwOC00LjA4LS4yNDQtLjI3NC0uMDMtLjQ3My0uMjc2LS40NDMtLjU1Mi4wMjktLjI3NC4yNzItLjQ3OC41NTEtLjQ0MiAxLjM0NC4xNDcgNS4wNTkuNDM4IDYuMDkxLjAzMi4yNTUtLjEwNC41NDcuMDI1LjY0OS4yODEuMTAxLjI1OC0uMDI1LjU0OC0uMjgyLjY0OC0uNTI3LjIwOC0xLjQ3Mi4yNzctMi40ODYuMjc3em0uMDQ3LTMuNTI0Yy0xLjc1MyAwLTMuNzY3LS4xMTItNC4xMDItLjEzMi0uMjc2LS4wMTYtLjQ4Ni0uMjUyLS40Ny0uNTI4LjAxNi0uMjc1LjI0OS0uNTA1LjUyOC0uNDcgMS4zODIuMDggNS4xODcuMjM3IDYuMTg5LjAxMi4yNy0uMDYyLjUzNy4xMDcuNTk4LjM3Ny4wNjEuMjctLjEwOC41MzctLjM3OC41OTgtLjQ3NS4xMDYtMS4zNzkuMTQzLTIuMzY1LjE0M3ptLTQuMDczLTMuMjc2Yy0uMjcgMC0uNDkyLS4zNzEtLjUtLjY0Mi0uMDA3LS4yNzYuMjExLS41ODQuNDg3LS41OTFsNi4zMjgtLjIwNWMuMjQ2LjAxMS41MDYuMTkxLjUxMy40NjcuMDA3LjI3Ni0uMjExLjY1Mi0uNDg3LjY1OWwtNi4zMjguMzEyaC0uMDEzek0xNi41NTIgN2gtLjAyNGMtLjk3MyAwLTIuNTg4LS45MDQtMi43NjktMS4wMDQtLjI0Mi0uMTMzLS4zMzEtLjQyOS0uMTk3LS42NzEuMTMzLS4yNDIuNDM4LS4zMjUuNjc5LS4xOTQuNjA2LjMzMyAxLjc3NS44NzIgMi4zMzQuODk4LjI3Ni4wMTMuNDg5LjIzMy40NzYuNTA4LS4wMTIuMjY5LS4yMzQuNDYzLS40OTkuNDYzem0xMC4wMiA1Ljc4NGMtLjEwNCAwLS4yMS0uMDMzLS4zLS4xLS4yMjEtLjE2Ni0uMjY2LS40NzktLjEwMS0uN2wyLjI5My0zLjA2OGMuMTY3LS4yMjIuNDgtLjI2NC43LS4xLjIyMS4xNjYuMjY2LjQ3OS4xMDEuN2wtMi4yOTMgMy4wNjhjLS4wOTguMTMxLS4yNDguMi0uNC4yeiIvPjxwYXRoIGZpbGw9IiM1MjY5NGUiIGQ9Ik0xOC4wNDQgMzQuNWMtLjI3NiAwLS41LS4yMjQtLjUtLjVWNmMwLS4yNzYuMjI0LS41LjUtLjVzLjUuMjI0LjUuNXYyOGMwIC4yNzYtLjIyNC41LS41LjV6bTkuNDczLTE4Ljc2Yy0uMjA5IDAtLjQwNC0uMTMyLS40NzUtLjM0Mi0uMDg3LS4yNjIuMDU1LS41NDUuMzE2LS42MzJsMy0xYy4yNjItLjA4Ny41NDUuMDU0LjYzMy4zMTYuMDg3LjI2Mi0uMDU1LjU0NS0uMzE2LjYzMmwtMyAxYy0uMDUzLjAxOC0uMTA2LjAyNi0uMTU4LjAyNnptLjYxMiAzLjQ4MWMtLjIwOSAwLS40MDQtLjEzMy0uNDc1LS4zNDItLjA4Ny0uMjYyLjA1NS0uNTQ1LjMxNi0uNjMzbDMtMWMuMjYzLS4wODQuNTQ1LjA1NC42MzMuMzE2LjA4Ny4yNjItLjA1NS41NDUtLjMxNi42MzJsLTMgMWMtLjA1My4wMTktLjEwNS4wMjctLjE1OC4wMjd6bS41NzYgMy40ODVjLS4yMDkgMC0uNDA0LS4xMzMtLjQ3NS0uMzQyLS4wODctLjI2Mi4wNTUtLjU0NS4zMTYtLjYzM2wzLTFjLjI2Mi0uMDg3LjU0NS4wNTUuNjMzLjMxNi4wODcuMjYyLS4wNTUuNTQ1LS4zMTYuNjMzbC0zIDFjLS4wNTIuMDE5LS4xMDUuMDI2LS4xNTguMDI2em0uNjQyIDMuNDg4Yy0uMjA5LS4wMDMtLjQwMi0uMTM5LS40NjktLjM0OS0uMDgzLS4yNjMuMDYzLS41NDQuMzI2LS42MjhsMy4wMTQtLjk1NWMuMjYzLS4wODIuNTQ0LjA2My42MjguMzI2LjA4My4yNjMtLjA2My41NDQtLjMyNi42MjhsLTMuMDE0Ljk1NWMtLjA1NC4wMTctLjEwNy4wMjQtLjE1OS4wMjN6bS41OTQgMy40MDVjLS4yMDgtLjAxNy0uMzkyLS4xNjUtLjQ0NS0uMzc5LS4wNjUtLjI2OC4wOTktLjUzOS4zNjctLjYwNWwzLjA3MS0uNzU0Yy4yNjktLjA2NS41MzkuMDk5LjYwNS4zNjcuMDY1LjI2OC0uMDk5LjUzOS0uMzY3LjYwNWwtMy4wNzEuNzU0Yy0uMDU0LjAxMy0uMTA3LjAxNy0uMTYuMDEyem0uNTc3IDMuNDM5Yy0uMjA4LS4wMi0uMzktLjE3MS0uNDQtLjM4Ni0uMDYxLS4yNjkuMTA3LS41MzcuMzc2LS41OTlsMy4wODItLjcwNmMuMjY5LS4wNjEuNTM3LjEwNy41OTkuMzc2LjA2MS4yNjktLjEwNy41MzctLjM3Ni41OTlsLTMuMDgyLjcwNmMtLjA1My4wMTMtLjEwNi4wMTUtLjE1OS4wMXptLTguMDk5LjQ5Yy0uOTQyIDAtMS44OTEtLjA0OS0yLjYxLS4xOTUtLjI3MS0uMDU2LS40NDUtLjMxOS0uMzkxLS41OS4wNTYtLjI3MS4zMjQtLjQ0Ni41OS0uMzkxIDEuOTQzLjM5OSA1Ljk0Ni0uMDAzIDUuOTg1LS4wMDcuMjcxLS4wMzIuNTIxLjE3MS41NDguNDQ2LjAyOC4yNzUtLjE3Mi41MjEtLjQ0Ni41NDgtLjExMy4wMTItMS44ODIuMTg5LTMuNjc2LjE4OXptLjk3MS0zLjA4NGMtMS4zODggMC0yLjkwNC0uMDgtMy42NjctLjM4NS0uMjU3LS4xMDItLjM4MS0uMzkzLS4yNzgtLjY0OS4xMDMtLjI1Ni4zOTUtLjM4My42NDktLjI3OCAxLjEwOC40NDEgNC43ODYuMzA5IDYuMTA5LjIxOS4yNDgtLjAxNy41MTQuMTg5LjUzMi40NjYuMDE5LjI3NS0uMTg5LjUxNC0uNDY2LjUzMi0uMjUzLjAxNi0xLjUwMi4wOTUtMi44NzkuMDk1em0tMS4yMTgtMy4xNzljLTEuMDkxIDAtMi4wNzEtLjA2Mi0yLjQ3OS0uMjU4LS4yNDktLjExOS0uMzU0LS40MTgtLjIzNS0uNjY3LjExOS0uMjQ5LjQxOS0uMzUzLjY2Ny0uMjM1LjUyNC4yNTEgMy40OTcuMTg1IDYuMDcyLS4wMjQuMjcxLS4wMjEuNTE3LjE4My41MzguNDU4LjAyMi4yNzQtLjE4My41MTYtLjQ1OC41MzgtLjU1My4wNDUtMi40NTUuMTg4LTQuMTA1LjE4OHptLjAzOC0zLjA5Yy0xLjAxNCAwLTEuOTU4LS4wNjgtMi40ODUtLjI3Ni0uMjU3LS4xMDEtLjM4My0uMzkxLS4yODEtLjY0OC4xMDItLjI1Ny4zOTItLjM4NS42NDgtLjI4MSAxLjAzMS40MDQgNC43NDYuMTE1IDYuMDktLjAzMi4yNzEtLjAzLjUyMS4xNjcuNTUyLjQ0Mi4wMy4yNzUtLjE2OC41MjEtLjQ0Mi41NTItLjMzMi4wMzUtMi4zMTIuMjQzLTQuMDgyLjI0M3ptLS4wNjQtMy41MjRjMS43NTMgMCAzLjc2Ny0uMTEyIDQuMTAyLS4xMzIuMjc2LS4wMTYuNDg2LS4yNTIuNDctLjUyOC0uMDE2LS4yNzUtLjI0OS0uNTA1LS41MjgtLjQ3LTEuMzgyLjA4LTUuMTg3LjIzNy02LjE4OS4wMTItLjI2OS0uMDYyLS41MzcuMTA3LS41OTguMzc3LS4wNjEuMjcuMTA4LjUzNy4zNzguNTk4LjQ3Ni4xMDYgMS4zOC4xNDMgMi4zNjUuMTQzem00LjA5LTMuMjc2aC0uMDEzbC02LjMyOC0uMzIyYy0uMjc2LS4wMDctLjQ5NC0uMzE1LS40ODctLjU5MS4wMDctLjI3NS4yNTEtLjUxMS41MTMtLjUyNmw2LjMyOC4xNDdjLjI3Ni4wMDcuNDk0LjM4My40ODcuNjU5LS4wMDcuMjcyLS4yMjkuNjMzLS41LjYzM3ptLTYuMTkzLTMuNjI1Yy0uMjUzIDAtLjQ3LS4xOTEtLjQ5Ni0uNDQ5LS4wMjgtLjI3NC4xNzEtLjUyLjQ0NS0uNTQ5bDQuODE4LS40OTljLjI2Ny0uMDI4LjUyMS4xNzEuNTQ5LjQ0Ni4wMjguMjc0LS4xNzEuNTItLjQ0NS41NDlsLTQuODE4LjQ5OS0uMDUzLjAwM3ptLjA4NC0zLjU0N2MtLjE5NyAwLS4zODUtLjExOC0uNDYzLS4zMTItLjEwNC0uMjU2LjAyLS41NDcuMjc1LS42NTEgMS42LS42NDggNi4wOTUtLjkzIDYuMzA3LS45NDIuMzEyLS4wMjUuNTExLjE5OS41MjQuNDc0LjAxNS4yNzYtLjE5Ny41MTEtLjQ3NC41MjUtMS4zOTMuMDcyLTQuNzgzLjM4My01Ljk4Mi44NjktLjA2MS4wMjUtLjEyNS4wMzctLjE4Ny4wMzd6TTkuNDk2IDEyLjc4NGMuMTA0IDAgLjIxLS4wMzMuMy0uMS4yMjEtLjE2Ni4yNjYtLjQ3OS4xMDEtLjdMNy42MDQgOC45MTZjLS4xNjctLjIyMi0uNDgtLjI2NC0uNy0uMS0uMjIxLjE2Ni0uMjY2LjQ3OS0uMS43bDIuMjkzIDMuMDY4Yy4wOTcuMTMxLjI0OC4yLjM5OS4yem0tLjk0NCAyLjk1NmMuMjA5IDAgLjQwNC0uMTMyLjQ3NS0uMzQyLjA4Ny0uMjYyLS4wNTUtLjU0NS0uMzE2LS42MzJsLTMtMWMtLjI2Mi0uMDg3LS41NDUuMDU0LS42MzMuMzE2LS4wODcuMjYyLjA1NS41NDUuMzE2LjYzMmwzIDFjLjA1Mi4wMTguMTA1LjAyNi4xNTguMDI2em0tLjYxMiAzLjQ4MWMuMjA5IDAgLjQwNC0uMTMzLjQ3NS0uMzQyLjA4Ny0uMjYyLS4wNTUtLjU0NS0uMzE2LS42MzNsLTMtMWMtLjI2My0uMDg0LS41NDUuMDU0LS42MzMuMzE2LS4wODcuMjYyLjA1NS41NDUuMzE2LjYzMmwzIDFjLjA1Mi4wMTkuMTA1LjAyNy4xNTguMDI3em0tLjU3NyAzLjQ4NWMuMjA5IDAgLjQwNC0uMTMzLjQ3NS0uMzQyLjA4Ny0uMjYyLS4wNTUtLjU0NS0uMzE2LS42MzNsLTMtMWMtLjI2Mi0uMDg3LS41NDUuMDU1LS42MzMuMzE2LS4wODcuMjYyLjA1NS41NDUuMzE2LjYzM2wzIDFjLjA1My4wMTkuMTA2LjAyNi4xNTguMDI2em0tLjY0MSAzLjQ4OGMuMjA5LS4wMDMuNDAyLS4xMzkuNDY5LS4zNDkuMDgzLS4yNjMtLjA2My0uNTQ0LS4zMjYtLjYyOGwtMy4wMTQtLjk1NWMtLjI2My0uMDgyLS41NDQuMDYzLS42MjguMzI2LS4wODMuMjYzLjA2My41NDQuMzI2LjYyOGwzLjAxNC45NTVjLjA1My4wMTcuMTA2LjAyNC4xNTkuMDIzem0tLjU5NSAzLjQwNWMuMjA4LS4wMTcuMzkyLS4xNjUuNDQ1LS4zNzkuMDY1LS4yNjgtLjA5OS0uNTM5LS4zNjctLjYwNWwtMy4wNzEtLjc1NGMtLjI2OS0uMDY1LS41MzkuMDk5LS42MDUuMzY3LS4wNjUuMjY4LjA5OS41MzkuMzY3LjYwNWwzLjA3MS43NTRjLjA1NS4wMTMuMTA4LjAxNy4xNi4wMTJ6bS0uNTc3IDMuNDM5Yy4yMDgtLjAyLjM5LS4xNzEuNDQtLjM4Ni4wNjEtLjI2OS0uMTA3LS41MzctLjM3Ni0uNTk5bC0zLjA4Mi0uNzA2Yy0uMjY5LS4wNjEtLjUzNy4xMDctLjU5OS4zNzYtLjA2MS4yNjkuMTA3LjUzNy4zNzYuNTk5bDMuMDgyLjcwNmMuMDUzLjAxMy4xMDcuMDE1LjE1OS4wMXpNMTYuMDI1IDEzLjc1Yy4yNTMgMCAuNDctLjE5MS40OTYtLjQ0OS4wMjgtLjI3NC0uMTcxLS41Mi0uNDQ1LS41NDlsLTQuODE4LS40OTljLS4yNjctLjAyOC0uNTIxLjE3MS0uNTQ5LjQ0Ni0uMDI4LjI3NC4xNzEuNTIuNDQ1LjU0OWw0LjgxOC40OTkuMDUzLjAwM3ptLS4wODMtMy41NDdjLjE5NyAwIC4zODUtLjExOC40NjMtLjMxMi4xMDQtLjI1Ni0uMDItLjU0Ny0uMjc1LS42NTEtMS42LS42NDgtNi4wOTUtLjkzLTYuMzA3LS45NDItLjMxMy0uMDI2LS41MTEuMTk5LS41MjUuNDczLS4wMTUuMjc2LjE5Ny41MTIuNDc0LjUyNiAxLjM5NC4wNzIgNC43ODMuMzgzIDUuOTgyLjg2OS4wNjIuMDI1LjEyNS4wMzcuMTg4LjAzN3pNMTkuNDkyIDdjLS4yNjYgMC0uNDg3LS4xOTMtLjUtLjQ2MS0uMDEzLS4yNzYuMjAxLS41MDIuNDc2LS41MTUuNTYxLS4wMjYgMS43MjktLjU2IDIuMzM0LS44OTIuMjQzLS4xMzIuNTQ4LS4wNDQuNjguMTk5LjEzMy4yNDIuMDQ0LjUzMi0uMTk3LjY2NC0uMTgxLjEtMS43OTcgMS4wMDUtMi43NjkgMS4wMDVoLS4wMjR6Ii8+PC9zdmc+","shirt":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNiAzNiI+PHBhdGggZmlsbD0iIzYzMjgzYSIgZD0iTTEyIDNoMTJzLTEgMy02IDMtNi0zLTYtM3oiLz48cGF0aCBmaWxsPSIjYTY1MjYzIiBkPSJNMzAuNTU5IDE2LjgyM0wzNSAxMWMtNC0yLTExLTgtMTEtOHMtMiA0LTYgNC02LTQtNi00LTcgNi0xMSA4bDQuNDM5IDUuODI0TDEwIDE1cy4yNSAxNi0zIDE5YzAgMCA1IDEgMTEgMXMxMS0xIDExLTFjLTMuMjUtMy0zLTE5LTMtMTlsNC41NTkgMS44MjN6Ii8+PHBhdGggZmlsbD0iIzg5M2U0ZSIgZD0iTTYgMTdjLS4yOTMgMC0uNTg0LS4xMjgtLjc4MS0uMzc1bC00LTVjLS4zNDUtLjQzMS0uMjc1LTEuMDYxLjE1Ni0xLjQwNS40My0uMzQ1IDEuMDYxLS4yNzUgMS40MDUuMTU2bDQgNWMuMzQ1LjQzMS4yNzUgMS4wNjEtLjE1NiAxLjQwNUM2LjQ0IDE2LjkyOCA2LjIyIDE3IDYgMTd6bTIzLjk5OSAwYy0uMjE5IDAtLjQzOS0uMDcyLS42MjQtLjIxOS0uNDMxLS4zNDUtLjUwMS0uOTc0LS4xNTYtMS40MDVsNC01Yy4zNDctLjQzMS45NzQtLjUwMSAxLjQwNi0uMTU2LjQzMS4zNDUuNTAxLjk3NC4xNTYgMS40MDVsLTQgNWMtLjE5OC4yNDctLjQ4OC4zNzUtLjc4Mi4zNzV6TTI0IDNzLTMgMy02IDMtNi0zLTYtM2wyIDcgMy0yLjI1VjM0YzAgLjU1My40NDggMSAxIDFzMS0uNDQ3IDEtMVY3Ljc1TDIyIDEwbDItN3oiLz48L3N2Zz4=","pants":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNiAzNiI+PHBhdGggZmlsbD0iIzQxNDY0OSIgZD0iTTIwLjE4MiAwSDEwdjQuNTY4TDMuODE4IDMzLjY4MiAxMS41NDUgMzZsNi40MS0yMy4xODJ6Ii8+PHBhdGggZmlsbD0iIzQxNDY0OSIgZD0iTTE1LjgxOCAwSDI2djQuNTY4bDYuMTgyIDI5LjExNEwyNC40NTQgMzZsLTYuNDA5LTIzLjE4MnoiLz48cGF0aCBmaWxsPSIjMjY5IiBkPSJNMTAgMmgxNnYySDEwem05IDEwaC0ybC00LTJoMTB6Ii8+PHBhdGggZmlsbD0iIzI2OSIgZD0iTTEyIDBoMnYzaC0yem0xMCAwaDJ2M2gtMnptLTYgNGgydjdoLTJ6Ii8+PC9zdmc+","coat":"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNiAzNiI+PHBhdGggZmlsbD0iI2FkODA1NiIgZD0iTTMwIDljLTEtMi01LTQtNy00IDAgMCAxLjE5NC0yLjE3NC0xLTMtLjk4Ny0uMzcyLTItLjUtNC0uNS0xLjYxNSAwLTMuMDEzLjEyOC00IC41LTIuMTk0LjgyNi0xIDMtMSAzLTIgMC02IDItNyA0UzEgMzAuOTY5IDEgMzQuNWMwIDEgNC42MzIgMS40MyA1IC41Ljc5MS0yIDMtMTYgMy0xNnYxNWMwIDIgNSAxIDkgMXM5IDEgOS0xVjE5czIuNTI1IDE1LjEyIDMgMTZjLjQ5OS45MjMgNSAuNSA1LS41QzM1IDMwLjk2OSAzMSAxMSAzMCA5eiIvPjxwYXRoIGZpbGw9IiMyNjkiIGQ9Ik0xNCAzYzAtLjU1MiAwLTEgNC0xczQgLjQ0OCA0IDEtMS43OTEgMi00IDItNC0xLjQ0OC00LTJ6Ii8+PHBhdGggZmlsbD0iIzc5NTIzMSIgZD0iTTE4IDM0LjVjLS4yNzYgMC0uNS0uMjI0LS41LS41VjZjMC0uMjc2LjIyNC0uNS41LS41cy41LjIyNC41LjV2MjhjMCAuMjc2LS4yMjQuNS0uNS41em0tNC4zNzUtLjk3MmMtMS43OTQgMC0zLjU2NC0uMTc3LTMuNjc1LS4xODgtLjI3NS0uMDI3LS40NzUtLjI3Mi0uNDQ3LS41NDguMDI4LS4yNzMuMjczLS40NzkuNTQ4LS40NDYuMDQxLjAwMyA0LjA0NC40MDEgNS45ODUuMDA3LjI3Mi0uMDU1LjUzNS4xMTkuNTkuMzkxLjA1NS4yNzEtLjExOS41MzQtLjM5LjU5LS43Mi4xNDUtMS42NjkuMTk0LTIuNjExLjE5NHptLS45Ny0zLjA4NGMtMS4zNzggMC0yLjYyNy0uMDc5LTIuODgxLS4wOTYtLjI3NS0uMDE5LS40ODQtLjI1Ny0uNDY1LS41MzIuMDE5LS4yNzUuMjQ2LS40OS41MzMtLjQ2NiAxLjMyMy4wODkgNS4wMDIuMjIzIDYuMTA5LS4yMTkuMjU3LS4xMDIuNTQ3LjAyMS42NS4yNzguMTAzLjI1Ny0uMDIyLjU0OC0uMjc5LjY0OS0uNzYzLjMwNi0yLjI4LjM4Ni0zLjY2Ny4zODZ6bTEuMjE3LTMuMTc5Yy0xLjY1IDAtMy41NTEtLjE0My00LjEwNS0uMTg4LS4yNzUtLjAyMi0uNDgtLjI2NC0uNDU4LS41MzguMDIzLS4yNzUuMjY4LS40NzkuNTM5LS40NTggMi41NzQuMjA4IDUuNTQ5LjI3NSA2LjA3Mi4wMjQuMjUtLjExOS41NDgtLjAxNC42NjcuMjM1cy4wMTQuNTQ4LS4yMzUuNjY3Yy0uNDA5LjE5Ni0xLjM5LjI1OC0yLjQ4LjI1OHptLS4wMzktMy4wOWMtMS43NyAwLTMuNzUtLjIwOC00LjA4LS4yNDQtLjI3NC0uMDMtLjQ3My0uMjc2LS40NDMtLjU1Mi4wMjktLjI3NC4yNzItLjQ3OC41NTEtLjQ0MiAxLjM0NC4xNDcgNS4wNTkuNDM4IDYuMDkxLjAzMi4yNTUtLjEwNC41NDcuMDI1LjY0OS4yODEuMTAxLjI1OC0uMDI1LjU0OC0uMjgyLjY0OC0uNTI3LjIwOC0xLjQ3Mi4yNzctMi40ODYuMjc3em0uMDQ3LTMuNTI0Yy0xLjc1MyAwLTMuNzY3LS4xMTItNC4xMDItLjEzMi0uMjc2LS4wMTYtLjQ4Ni0uMjUyLS40Ny0uNTI4LjAxNi0uMjc1LjI0OS0uNTA1LjUyOC0uNDcgMS4zODIuMDggNS4xODcuMjM3IDYuMTg5LjAxMi4yNy0uMDYyLjUzNy4xMDcuNTk4LjM3Ny4wNjEuMjctLjEwOC41MzctLjM3OC41OTgtLjQ3NS4xMDYtMS4zNzkuMTQzLTIuMzY1LjE0M3ptLTQuMDczLTMuMjc2Yy0uMjcgMC0uNDkyLS4zNzEtLjUtLjY0Mi0uMDA3LS4yNzYuMjExLS41ODQuNDg3LS41OTFsNi4zMjgtLjIwNWMuMjQ2LjAxMS41MDYuMTkxLjUxMy40NjcuMDA3LjI3Ni0uMjExLjY1Mi0uNDg3LjY1OWwtNi4zMjguMzEyaC0uMDEzek0xNi41NTIgN2gtLjAyNGMtLjk3MyAwLTIuNTg4LS45MDQtMi43NjktMS4wMDQtLjI0Mi0uMTMzLS4zMzEtLjQyOS0uMTk3LS42NzEuMTMzLS4yNDIuNDM4LS4zMjUuNjc5LS4xOTQuNjA2LjMzMyAxLjc3NS44NzIgMi4zMzQuODk4LjI3Ni4wMTMuNDg5LjIzMy40NzYuNTA4LS4wMTIuMjY5LS4yMzQuNDYzLS40OTkuNDYzem0xMC4wMiA1Ljc4NGMtLjEwNCAwLS4yMS0uMDMzLS4zLS4xLS4yMjEtLjE2Ni0uMjY2LS40NzktLjEwMS0uN2wyLjI5My0zLjA2OGMuMTY3LS4yMjIuNDgtLjI2NC43LS4xLjIyMS4xNjYuMjY2LjQ3OS4xMDEuN2wtMi4yOTMgMy4wNjhjLS4wOTguMTMxLS4yNDguMi0uNC4yeiIvPjxwYXRoIGZpbGw9IiM3OTUyMzEiIGQ9Ik0xOC4wNDQgMzQuNWMtLjI3NiAwLS41LS4yMjQtLjUtLjVWNmMwLS4yNzYuMjI0LS41LjUtLjVzLjUuMjI0LjUuNXYyOGMwIC4yNzYtLjIyNC41LS41LjV6bTkuNDczLTE4Ljc2Yy0uMjA5IDAtLjQwNC0uMTMyLS40NzUtLjM0Mi0uMDg3LS4yNjIuMDU1LS41NDUuMzE2LS42MzJsMy0xYy4yNjItLjA4Ny41NDUuMDU0LjYzMy4zMTYuMDg3LjI2Mi0uMDU1LjU0NS0uMzE2LjYzMmwtMyAxYy0uMDUzLjAxOC0uMTA2LjAyNi0uMTU4LjAyNnptLjYxMiAzLjQ4MWMtLjIwOSAwLS40MDQtLjEzMy0uNDc1LS4zNDItLjA4Ny0uMjYyLjA1NS0uNTQ1LjMxNi0uNjMzbDMtMWMuMjYzLS4wODQuNTQ1LjA1NC42MzMuMzE2LjA4Ny4yNjItLjA1NS41NDUtLjMxNi42MzJsLTMgMWMtLjA1My4wMTktLjEwNS4wMjctLjE1OC4wMjd6bS41NzYgMy40ODVjLS4yMDkgMC0uNDA0LS4xMzMtLjQ3NS0uMzQyLS4wODctLjI2Mi4wNTUtLjU0NS4zMTYtLjYzM2wzLTFjLjI2Mi0uMDg3LjU0NS4wNTUuNjMzLjMxNi4wODcuMjYyLS4wNTUuNTQ1LS4zMTYuNjMzbC0zIDFjLS4wNTIuMDE5LS4xMDUuMDI2LS4xNTguMDI2em0uNjQyIDMuNDg4Yy0uMjA5LS4wMDMtLjQwMi0uMTM5LS40NjktLjM0OS0uMDgzLS4yNjMuMDYzLS41NDQuMzI2LS42MjhsMy4wMTQtLjk1NWMuMjYzLS4wODIuNTQ0LjA2My42MjguMzI2LjA4My4yNjMtLjA2My41NDQtLjMyNi42MjhsLTMuMDE0Ljk1NWMtLjA1NC4wMTctLjEwNy4wMjQtLjE1OS4wMjN6bS41OTQgMy40MDVjLS4yMDgtLjAxNy0uMzkyLS4xNjUtLjQ0NS0uMzc5LS4wNjUtLjI2OC4wOTktLjUzOS4zNjctLjYwNWwzLjA3MS0uNzU0Yy4yNjktLjA2NS41MzkuMDk5LjYwNS4zNjcuMDY1LjI2OC0uMDk5LjUzOS0uMzY3LjYwNWwtMy4wNzEuNzU0Yy0uMDU0LjAxMy0uMTA3LjAxNy0uMTYuMDEyem0uNTc3IDMuNDM5Yy0uMjA4LS4wMi0uMzktLjE3MS0uNDQtLjM4Ni0uMDYxLS4yNjkuMTA3LS41MzcuMzc2LS41OTlsMy4wODItLjcwNmMuMjY5LS4wNjEuNTM3LjEwNy41OTkuMzc2LjA2MS4yNjktLjEwNy41MzctLjM3Ni41OTlsLTMuMDgyLjcwNmMtLjA1My4wMTMtLjEwNi4wMTUtLjE1OS4wMXptLTguMDk5LjQ5Yy0uOTQyIDAtMS44OTEtLjA0OS0yLjYxLS4xOTUtLjI3MS0uMDU2LS40NDUtLjMxOS0uMzkxLS41OS4wNTYtLjI3MS4zMjQtLjQ0Ni41OS0uMzkxIDEuOTQzLjM5OSA1Ljk0Ni0uMDAzIDUuOTg1LS4wMDcuMjcxLS4wMzIuNTIxLjE3MS41NDguNDQ2LjAyOC4yNzUtLjE3Mi41MjEtLjQ0Ni41NDgtLjExMy4wMTItMS44ODIuMTg5LTMuNjc2LjE4OXptLjk3MS0zLjA4NGMtMS4zODggMC0yLjkwNC0uMDgtMy42NjctLjM4NS0uMjU3LS4xMDItLjM4MS0uMzkzLS4yNzgtLjY0OS4xMDMtLjI1Ni4zOTUtLjM4My42NDktLjI3OCAxLjEwOC40NDEgNC43ODYuMzA5IDYuMTA5LjIxOS4yNDgtLjAxNy41MTQuMTg5LjUzMi40NjYuMDE5LjI3NS0uMTg5LjUxNC0uNDY2LjUzMi0uMjUzLjAxNi0xLjUwMi4wOTUtMi44NzkuMDk1em0tMS4yMTgtMy4xNzljLTEuMDkxIDAtMi4wNzEtLjA2Mi0yLjQ3OS0uMjU4LS4yNDktLjExOS0uMzU0LS40MTgtLjIzNS0uNjY3LjExOS0uMjQ5LjQxOS0uMzUzLjY2Ny0uMjM1LjUyNC4yNTEgMy40OTcuMTg1IDYuMDcyLS4wMjQuMjcxLS4wMjEuNTE3LjE4My41MzguNDU4LjAyMi4yNzQtLjE4My41MTYtLjQ1OC41MzgtLjU1My4wNDUtMi40NTUuMTg4LTQuMTA1LjE4OHptLjAzOC0zLjA5Yy0xLjAxNCAwLTEuOTU4LS4wNjgtMi40ODUtLjI3Ni0uMjU3LS4xMDEtLjM4My0uMzkxLS4yODEtLjY0OC4xMDItLjI1Ny4zOTItLjM4NS42NDgtLjI4MSAxLjAzMS40MDQgNC43NDYuMTE1IDYuMDktLjAzMi4yNzEtLjAzLjUyMS4xNjcuNTUyLjQ0Mi4wMy4yNzUtLjE2OC41MjEtLjQ0Mi41NTItLjMzMi4wMzUtMi4zMTIuMjQzLTQuMDgyLjI0M3ptLS4wNjQtMy41MjRjMS43NTMgMCAzLjc2Ny0uMTEyIDQuMTAyLS4xMzIuMjc2LS4wMTYuNDg2LS4yNTIuNDctLjUyOC0uMDE2LS4yNzUtLjI0OS0uNTA1LS41MjgtLjQ3LTEuMzgyLjA4LTUuMTg3LjIzNy02LjE4OS4wMTItLjI2OS0uMDYyLS41MzcuMTA3LS41OTguMzc3LS4wNjEuMjcuMTA4LjUzNy4zNzguNTk4LjQ3Ni4xMDYgMS4zOC4xNDMgMi4zNjUuMTQzem00LjA5LTMuMjc2aC0uMDEzbC02LjMyOC0uMzIyYy0uMjc2LS4wMDctLjQ5NC0uMzE1LS40ODctLjU5MS4wMDctLjI3NS4yNTEtLjUxMS41MTMtLjUyNmw2LjMyOC4xNDdjLjI3Ni4wMDcuNDk0LjM4My40ODcuNjU5LS4wMDcuMjcyLS4yMjkuNjMzLS41LjYzM3ptLTYuMTkzLTMuNjI1Yy0uMjUzIDAtLjQ3LS4xOTEtLjQ5Ni0uNDQ5LS4wMjgtLjI3NC4xNzEtLjUyLjQ0NS0uNTQ5bDQuODE4LS40OTljLjI2Ny0uMDI4LjUyMS4xNzEuNTQ5LjQ0Ni4wMjguMjc0LS4xNzEuNTItLjQ0NS41NDlsLTQuODE4LjQ5OS0uMDUzLjAwM3ptLjA4NC0zLjU0N2MtLjE5NyAwLS4zODUtLjExOC0uNDYzLS4zMTItLjEwNC0uMjU2LjAyLS41NDcuMjc1LS42NTEgMS42LS42NDggNi4wOTUtLjkzIDYuMzA3LS45NDIuMzEyLS4wMjUuNTExLjE5OS41MjQuNDc0LjAxNS4yNzYtLjE5Ny41MTEtLjQ3NC41MjUtMS4zOTMuMDcyLTQuNzgzLjM4My01Ljk4Mi44NjktLjA2MS4wMjUtLjEyNS4wMzctLjE4Ny4wMzd6TTkuNDk2IDEyLjc4NGMuMTA0IDAgLjIxLS4wMzMuMy0uMS4yMjEtLjE2Ni4yNjYtLjQ3OS4xMDEtLjdMNy42MDQgOC45MTZjLS4xNjctLjIyMi0uNDgtLjI2NC0uNy0uMS0uMjIxLjE2Ni0uMjY2LjQ3OS0uMS43bDIuMjkzIDMuMDY4Yy4wOTcuMTMxLjI0OC4yLjM5OS4yem0tLjk0NCAyLjk1NmMuMjA5IDAgLjQwNC0uMTMyLjQ3NS0uMzQyLjA4Ny0uMjYyLS4wNTUtLjU0NS0uMzE2LS42MzJsLTMtMWMtLjI2Mi0uMDg3LS41NDUuMDU0LS42MzMuMzE2LS4wODcuMjYyLjA1NS41NDUuMzE2LjYzMmwzIDFjLjA1Mi4wMTguMTA1LjAyNi4xNTguMDI2em0tLjYxMiAzLjQ4MWMuMjA5IDAgLjQwNC0uMTMzLjQ3NS0uMzQyLjA4Ny0uMjYyLS4wNTUtLjU0NS0uMzE2LS42MzNsLTMtMWMtLjI2My0uMDg0LS41NDUuMDU0LS42MzMuMzE2LS4wODcuMjYyLjA1NS41NDUuMzE2LjYzMmwzIDFjLjA1Mi4wMTkuMTA1LjAyNy4xNTguMDI3em0tLjU3NyAzLjQ4NWMuMjA5IDAgLjQwNC0uMTMzLjQ3NS0uMzQyLjA4Ny0uMjYyLS4wNTUtLjU0NS0uMzE2LS42MzNsLTMtMWMtLjI2Mi0uMDg3LS41NDUuMDU1LS42MzMuMzE2LS4wODcuMjYyLjA1NS41NDUuMzE2LjYzM2wzIDFjLjA1My4wMTkuMTA2LjAyNi4xNTguMDI2em0tLjY0MSAzLjQ4OGMuMjA5LS4wMDMuNDAyLS4xMzkuNDY5LS4zNDkuMDgzLS4yNjMtLjA2My0uNTQ0LS4zMjYtLjYyOGwtMy4wMTQtLjk1NWMtLjI2My0uMDgyLS41NDQuMDYzLS42MjguMzI2LS4wODMuMjYzLjA2My41NDQuMzI2LjYyOGwzLjAxNC45NTVjLjA1My4wMTcuMTA2LjAyNC4xNTkuMDIzem0tLjU5NSAzLjQwNWMuMjA4LS4wMTcuMzkyLS4xNjUuNDQ1LS4zNzkuMDY1LS4yNjgtLjA5OS0uNTM5LS4zNjctLjYwNWwtMy4wNzEtLjc1NGMtLjI2OS0uMDY1LS41MzkuMDk5LS42MDUuMzY3LS4wNjUuMjY4LjA5OS41MzkuMzY3LjYwNWwzLjA3MS43NTRjLjA1NS4wMTMuMTA4LjAxNy4xNi4wMTJ6bS0uNTc3IDMuNDM5Yy4yMDgtLjAyLjM5LS4xNzEuNDQtLjM4Ni4wNjEtLjI2OS0uMTA3LS41MzctLjM3Ni0uNTk5bC0zLjA4Mi0uNzA2Yy0uMjY5LS4wNjEtLjUzNy4xMDctLjU5OS4zNzYtLjA2MS4yNjkuMTA3LjUzNy4zNzYuNTk5bDMuMDgyLjcwNmMuMDUzLjAxMy4xMDcuMDE1LjE1OS4wMXpNMTYuMDI1IDEzLjc1Yy4yNTMgMCAuNDctLjE5MS40OTYtLjQ0OS4wMjgtLjI3NC0uMTcxLS41Mi0uNDQ1LS41NDlsLTQuODE4LS40OTljLS4yNjctLjAyOC0uNTIxLjE3MS0uNTQ5LjQ0Ni0uMDI4LjI3NC4xNzEuNTIuNDQ1LjU0OWw0LjgxOC40OTkuMDUzLjAwM3ptLS4wODMtMy41NDdjLjE5NyAwIC4zODUtLjExOC40NjMtLjMxMi4xMDQtLjI1Ni0uMDItLjU0Ny0uMjc1LS42NTEtMS42LS42NDgtNi4wOTUtLjkzLTYuMzA3LS45NDItLjMxMy0uMDI2LS41MTEuMTk5LS41MjUuNDczLS4wMTUuMjc2LjE5Ny41MTIuNDc0LjUyNiAxLjM5NC4wNzIgNC43ODMuMzgzIDUuOTgyLjg2OS4wNjIuMDI1LjEyNS4wMzcuMTg4LjAzN3pNMTkuNDkyIDdjLS4yNjYgMC0uNDg3LS4xOTMtLjUtLjQ2MS0uMDEzLS4yNzYuMjAxLS41MDIuNDc2LS41MTUuNTYxLS4wMjYgMS43MjktLjU2IDIuMzM0LS44OTIuMjQzLS4xMzIuNTQ4LS4wNDQuNjguMTk5LjEzMy4yNDIuMDQ0LjUzMi0uMTk3LjY2NC0uMTgxLjEtMS43OTcgMS4wMDUtMi43NjkgMS4wMDVoLS4wMjR6Ii8+PC9zdmc+"};
+const key = 'matoi-wardrobe-v1';
+let items = samples;
+try { const saved = JSON.parse(localStorage.getItem(key)); if (Array.isArray(saved)) items = saved; } catch {}
+let filter = 'all';
+let active;
+let editing;
+let sourceItem;
+let codeFromEditor = false;
+let toastTimer;
+
+function notify(message) {
+  $('notice').textContent = message;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('notice').textContent = '', 2800);
+}
+
+function polygon(ctx, points, color) {
+  ctx.beginPath();
+  points.forEach(([x,y], i) => i ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.strokeStyle = '#232a2738';
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+}
+
+function garment(ctx, type, color) {
+  if (type === 'socks') {
+    for (const x of [-25,20]) polygon(ctx,[[x,18],[x+19,18],[x+19,71],[x+1,84],[x-15,84],[x-15,73],[x,63]],color);
+    return;
+  }
+  if (type === 'dress') {
+    polygon(ctx,[[-15,0],[-42,11],[-50,35],[-31,42],[-25,28],[-23,54],[-46,115],[46,115],[23,54],[25,28],[31,42],[50,35],[42,11],[15,0],[0,8]],color);
+    return;
+  }
+  if (type === 'bottom') {
+    polygon(ctx,[[-45,0],[45,0],[48,112],[10,112],[0,41],[-10,112],[-48,112]],color);
+    polygon(ctx,[[-45,0],[45,0],[45,8],[-45,8]],color);
+    return;
+  }
+  const body = [[-18,0],[-43,7],[-67,32],[-49,48],[-38,39],[-36,78],[36,78],[38,39],[49,48],[67,32],[43,7],[18,0],[11,8],[-11,8]];
+  if (type === 'top') {
+    polygon(ctx,body,color);
+    return;
+  }
+  polygon(ctx,[[0,16],[-18,0],[-44,8],[-60,69],[-46,72],[-37,44],[-39,82],[-7,82],[-8,24]],color);
+  ctx.save();
+  ctx.scale(-1,1);
+  polygon(ctx,[[0,16],[-18,0],[-44,8],[-60,69],[-46,72],[-37,44],[-39,82],[-7,82],[-8,24]],color);
+  ctx.restore();
+}
+
+function artwork(item, className) {
+  const sample = samples.find(entry => entry.id === item.id && entry.type === item.type && entry.code === item.code);
+  const illustration = item.icon || (sample && sampleArtwork[sample.id]);
+  if (item.photo || illustration) {
+    const img = document.createElement('img');
+    img.className = className;
+    img.src = item.photo || illustration;
+    img.alt = '';
+    if (!item.photo) img.classList.add('item-icon');
+    return img;
+  }
+  const canvas = document.createElement('canvas');
+  canvas.width = 320;
+  canvas.height = 180;
+  canvas.className = className;
+  canvas.setAttribute('aria-hidden','true');
+  const ctx = canvas.getContext('2d');
+  const light = ctx.createLinearGradient(0,0,320,180);
+  const colors = getComputedStyle(document.documentElement);
+  light.addColorStop(0,colors.getPropertyValue('--white').trim());
+  light.addColorStop(1,colors.getPropertyValue('--stage').trim());
+  ctx.fillStyle = light;
+  ctx.fillRect(0,0,320,180);
+  ctx.translate(160,item.type === 'bottom' ? 32 : 45);
+  ctx.scale(1.16,1.16);
+  ctx.shadowColor = '#424a3d40';
+  ctx.shadowBlur = 11;
+  ctx.shadowOffsetY = 6;
+  garment(ctx,item.type,item.color);
+  return canvas;
+}
+
+function renderCloset() {
+  $('filters').replaceChildren();
+  for (const [value, label] of Object.entries({all:'すべて',...labels})) {
+    const button = document.createElement('button');
+    button.textContent = label;
+    button.setAttribute('aria-pressed',String(value === filter));
+    button.onclick = () => {
+      filter = value;
+      renderCloset();
+      $('filters').querySelector('[aria-pressed=true]').focus();
+    };
+    $('filters').append(button);
+  }
+  const visible = items.filter(item => filter === 'all' || item.type === filter);
+  $('cards').replaceChildren();
+  $('count').textContent = visible.length + ' 着';
+  $('empty').hidden = visible.length > 0;
+  for (const item of visible) {
+    const button = document.createElement('button');
+    button.className = 'card';
+    const name = document.createElement('strong');
+    const description = document.createElement('small');
+    name.textContent = item.name;
+    description.textContent = [item.brand,item.size].filter(Boolean).join(' / ') || labels[item.type];
+    button.append(artwork(item,'art'),name,description);
+    button.onclick = () => showDetail(item);
+    $('cards').append(button);
+  }
+}
+
+function showDetail(item) {
+  active = item;
+  $('detailTitle').textContent = item.name;
+  $('detailArt').replaceChildren(artwork(item,'detail-photo'));
+  $('info').replaceChildren();
+  for (const [label,value] of [['カテゴリ',labels[item.type]],['ブランド',item.brand],['サイズ',item.size],['洗濯・お手入れ',item.care],['登録コード',item.code],['特徴',item.notes]]) {
+    const line = document.createElement('p');
+    line.className = 'detail-line';
+    const heading = document.createElement('strong');
+    heading.textContent = label + '　';
+    line.append(heading,value || '未登録');
+    $('info').append(line);
+  }
+  $('detail').showModal();
+}
+
+function renderOptions() {
+  for (const type of Object.keys(labels)) {
+    const select = $(type);
+    const current = select.value;
+    select.replaceChildren(new Option('選択なし',''));
+    for (const item of items.filter(item => item.type === type)) select.add(new Option(item.name,item.id));
+    if ([...select.options].some(option => option.value === current)) select.value = current;
+  }
+}
+
+// Coordinate guides for the two front-view silhouette illustrations.
+const figures = {
+  female: {head:20, neck:12, shoulder:44, chest:37, waist:33, hip:41, thigh:38, ankle:11, rise:289},
+  male: {head:21, neck:14, shoulder:48, chest:40, waist:35, hip:40, thigh:38, ankle:12, rise:285}
+};
+const models = {
+  straight: {shoulder:1, chest:1.02, waist:1.02, hip:1, drop:9, waistY:0},
+  wave: {shoulder:.98, chest:.98, waist:.99, hip:1.02, drop:11, waistY:3},
+  natural: {shoulder:1.035, chest:1, waist:1.035, hip:1, drop:7, waistY:-2}
+};
+
+function drawModel() {
+  const canvas = $('model');
+  const ctx = canvas.getContext('2d');
+  const figure = figures[$('figure').value];
+  const model = models[$('shape').value];
+  const tall = Number($('height').value);
+  const skin = $('skin').value;
+  const {head,neck,ankle,rise,thigh} = figure;
+  const shoulder = figure.shoulder * model.shoulder;
+  const chest = figure.chest * model.chest;
+  const waist = figure.waist * model.waist;
+  const hip = figure.hip * model.hip;
+  const shoulderY = 82 + model.drop;
+  const waistY = 180 + model.waistY;
+  const selected = Object.fromEntries(Object.keys(labels).map(type =>
+    [type,items.find(item => item.id === $(type).value)]
+  ));
+
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.save();
+  ctx.translate(canvas.width/2,520);
+  ctx.scale(1.08,tall/160);
+  ctx.translate(0,-439);
+  ctx.fillStyle = '#51324618';
+  ctx.beginPath();
+  ctx.ellipse(0,442,61,7,0,0,Math.PI*2);
+  ctx.fill();
+
+  function fill(path,color,shade = false) {
+    const outline = new Path2D(path);
+    ctx.fillStyle = color;
+    ctx.fill(outline);
+    if (shade) {
+      const light = ctx.createLinearGradient(-70,0,70,0);
+      light.addColorStop(0,'#2a171727');
+      light.addColorStop(.43,'#ffffff25');
+      light.addColorStop(.72,'#ffffff00');
+      light.addColorStop(1,'#27182124');
+      ctx.fillStyle = light;
+      ctx.fill(outline);
+    }
+  }
+
+  // Each half shares the center edge. Skin is a single flat silhouette with no internal marks.
+  for (const side of [-1,1]) {
+    ctx.save();
+    ctx.scale(side,1);
+    fill(`M 0 0
+      C ${head*.75} 0 ${head+3} 8 ${head} 30
+      Q ${head+3} 43 ${neck} 53
+      L ${neck} 64 Q ${neck+1} 70 ${shoulder-9} ${shoulderY-3}
+      Q ${shoulder+1} ${shoulderY-2} ${shoulder+5} ${shoulderY+11}
+      C ${shoulder+12} 132 ${shoulder+12} 149 ${shoulder+15} 169
+      Q ${shoulder+21} 194 ${shoulder+19} 215
+      Q ${shoulder+26} 233 ${shoulder+19} 245
+      Q ${shoulder+15} 250 ${shoulder+12} 244
+      Q ${shoulder+15} 237 ${shoulder+13} 230
+      Q ${shoulder+9} 242 ${shoulder+7} 235
+      L ${shoulder+8} 218
+      C ${shoulder+2} 199 ${shoulder+1} 181 ${shoulder-3} 169
+      Q ${shoulder-10} 153 ${shoulder-11} 128
+      C ${chest-3} 147 ${waist} ${waistY-9} ${waist} ${waistY}
+      C ${waist} 198 ${hip+2} 211 ${hip} 233
+      C ${thigh+4} 257 ${thigh} ${rise} 32 322
+      C 33 345 27 365 ${ankle+10} 407
+      Q ${ankle+8} 417 ${ankle+14} 424
+      Q ${ankle+25} 431 ${ankle+19} 438
+      L 13 439 Q 8 438 9 432
+      Q 12 421 10 406
+      C 9 363 8 345 13 322
+      C 12 298 5 270 1 260 L 0 259 Z`,skin);
+    ctx.restore();
+  }
+
+  const skirt = selected.bottom && /プリーツスカート/.test(selected.bottom.notes || '');
+  if (skirt && !selected.dress) {
+    const hem = hip + 14;
+    fill(`M ${-waist} ${waistY+8} Q 0 ${waistY+14} ${waist} ${waistY+8}
+      L ${hem} 309 Q 0 324 ${-hem} 309 Z`,selected.bottom.color,true);
+    for (const i of [-2,-1,0,1,2]) {
+      ctx.strokeStyle = '#03081b55';
+      ctx.lineWidth = 1.1;
+      ctx.stroke(new Path2D(`M ${i*10} ${waistY+13} L ${i*20} 312`));
+    }
+  } else if (selected.bottom && !selected.dress) {
+    fill(`M ${-waist} ${waistY+9} Q 0 ${waistY+14} ${waist} ${waistY+9}
+      C ${waist+4} 203 ${hip+5} 216 ${hip+3} 241
+      Q ${thigh+1} 284 34 322 Q 33 365 ${ankle+13} 419
+      L 9 419 Q 7 354 12 322 Q 10 289 0 260
+      Q -10 289 -12 322 Q -7 354 -9 419
+      L ${-ankle-13} 419 Q -33 365 -34 322 Q ${-thigh-1} 284 ${-hip-3} 241
+      C ${-hip-5} 216 ${-waist-4} 203 ${-waist} ${waistY+9} Z`,selected.bottom.color,true);
+  }
+
+  if (selected.top && !selected.dress) {
+    fill(`M ${-neck-3} 69 Q ${-shoulder+10} 79 ${-shoulder+2} ${shoulderY-4}
+      Q ${-shoulder-4} ${shoulderY} ${-shoulder-9} 125
+      L ${-shoulder+10} 133 L ${-chest+5} 124
+      Q ${-waist-1} 173 ${-hip+5} 220
+      Q 0 226 ${hip-5} 220 Q ${waist+1} 173 ${chest-5} 124
+      L ${shoulder-10} 133 L ${shoulder+9} 125
+      Q ${shoulder+4} ${shoulderY} ${shoulder-2} ${shoulderY-4}
+      Q ${shoulder-10} 79 ${neck+3} 69 Q 0 98 ${-neck-3} 69 Z`,selected.top.color,true);
+  }
+
+  if (selected.dress) {
+    const skirt = hip + 14;
+    fill(`M ${-neck-4} 69 Q ${-shoulder} 78 ${-shoulder-10} 123
+      L ${-chest+4} 130 Q ${-waist} 171 ${-waist} ${waistY}
+      Q ${-hip-5} 210 ${-skirt} 306 Q 0 316 ${skirt} 306
+      Q ${hip+5} 210 ${waist} ${waistY}
+      Q ${waist} 171 ${chest-4} 130 L ${shoulder+10} 123
+      Q ${shoulder} 78 ${neck+4} 69 Q 0 88 ${-neck-4} 69 Z`,selected.dress.color,true);
+  }
+  if (selected.socks) {
+    const cuff = /ロング/.test(selected.socks.notes || '') ? 310 : 389;
+    const mid = cuff < 350 ? 31 : 24;
+    for (const side of [-1,1]) {
+      ctx.save();
+      ctx.scale(side,1);
+      fill(`M 10 ${cuff} H ${mid} Q 29 364 ${ankle+10} 407 Q ${ankle+8} 417 ${ankle+14} 424
+        Q ${ankle+25} 431 ${ankle+19} 438 L 13 439 Q 8 438 9 432 Q 12 421 10 406 Z`,selected.socks.color,true);
+      ctx.restore();
+    }
+  }
+  if (selected.outer) {
+    for (const side of [-1,1]) {
+      ctx.save();
+      ctx.scale(side,1);
+      fill(`M ${neck+3} 68 Q ${shoulder-10} 77 ${shoulder+1} ${shoulderY-4}
+        Q ${shoulder+12} ${shoulderY+3} ${shoulder+13} 144
+        Q ${shoulder+21} 175 ${shoulder+22} 215
+        L ${shoulder+6} 221 Q ${shoulder+1} 181 ${chest} 148
+        Q ${waist+2} 183 ${hip+2} 239 Q 22 245 8 240
+        L 8 107 Z`,selected.outer.color,true);
+      ctx.restore();
+    }
+  }
+
+  ctx.restore();
+  const worn = Object.entries(selected).filter(([type,item]) => item && (!selected.dress || !['top','bottom'].includes(type))).map(([,item]) => item).map(item => item.name);
+  const settings = ['figure','shape','skin'].map(id => $(id).selectedOptions[0].textContent);
+  canvas.setAttribute('aria-label', `${settings.join('・')}・${tall} cm。着用中：${worn.join('、') || '選択なし'}`);
+}
+
+const pages = {closet:'クローゼット',studio:'着せ替え',settings:'設定'};
+
+function switchPage(page) {
+  for (const name of Object.keys(pages)) {
+    $(name).hidden = name !== page;
+    if (name === page) $(name+'Tab').setAttribute('aria-current','page');
+    else $(name+'Tab').removeAttribute('aria-current');
+  }
+  $('pageTitle').textContent = pages[page];
+  $('openCode').hidden = page !== 'closet';
+  window.scrollTo(0,0);
+  $('pageTitle').focus({preventScroll:true});
+  if (page === 'studio') drawModel();
+}
+
+const itemFields = ['name','type','color','brand','size','care','code'];
+
+function showLookupPreview(item) {
+  const preview = $('lookupPreview');
+  preview.replaceChildren();
+  preview.hidden = !item;
+  if (!item) return;
+  if (item.icon || item.photo) preview.append(artwork(item,'detail-photo'));
+  if (item.notes) {
+    const text = document.createElement('p');
+    text.textContent = item.notes;
+    preview.append(text);
+  }
+}
+
+function applyCatalogItem(item) {
+  sourceItem = item;
+  const form = $('itemForm');
+  for (const field of itemFields) form.elements[field].value = item[field] || '';
+  form.elements.photo.value = '';
+  showLookupPreview(item);
+  $('formStatus').textContent = editing
+    ? '差し替え内容を読み込みました。保存すると、この服のデータが更新されます。'
+    : 'QRから服の情報を取得しました。内容を確認して保存してください。';
+}
+
+function openEditor(item, code = '', catalogItem = null) {
+  editing = item;
+  sourceItem = item;
+  const form = $('itemForm');
+  form.reset();
+  $('editTitle').textContent = item ? '服を編集' : '服を登録';
+  $('scanEditor').textContent = item ? 'QRで服のデータを差し替え' : 'QRで服の情報を取得';
+  $('formStatus').textContent = '';
+  for (const field of itemFields) {
+    if (item) form.elements[field].value = item[field] || '';
+  }
+  showLookupPreview(item);
+  if (!item) form.elements.code.value = code;
+  if (catalogItem) applyCatalogItem(catalogItem);
+  $('editor').showModal();
+}
+
+async function resizePhoto(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const scale = Math.min(1,640/Math.max(img.width,img.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1,Math.round(img.width*scale));
+    canvas.height = Math.max(1,Math.round(img.height*scale));
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fffefa';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(img,0,0,canvas.width,canvas.height);
+    return canvas.toDataURL('image/jpeg',.8);
+  } finally { URL.revokeObjectURL(url); }
+}
+
+$('itemForm').onsubmit = async (event) => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const submit = form.querySelector('button[type=submit]');
+  const previous = editing;
+  const origin = sourceItem;
+  const fields = new FormData(form);
+  const item = {id:previous?.id || 'item-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2)};
+  for (const field of itemFields) item[field] = fields.get(field).trim();
+  if (!item.name) { $('formStatus').textContent = '服の名前を入力してください。'; return; }
+  if (item.code && items.some(other => other.id !== item.id && other.code === item.code)) {
+    $('formStatus').textContent = 'このコードは別の服に登録済みです。';
+    return;
+  }
+  submit.disabled = true;
+  try {
+    const photo = fields.get('photo');
+    item.icon = origin?.icon || '';
+    item.notes = origin?.notes || '';
+    try { item.photo = photo.size ? await resizePhoto(photo) : origin?.photo || ''; }
+    catch { $('formStatus').textContent = '写真を開けませんでした。JPEGやPNGを選んでください。'; return; }
+    const next = previous ? items.map(other => other.id === item.id ? item : other) : [item,...items];
+    try { localStorage.setItem(key,JSON.stringify(next)); }
+    catch { $('formStatus').textContent = 'ブラウザに保存できませんでした。保存設定や空き容量を確認してください。'; return; }
+    items = next;
+    filter = 'all';
+    renderCloset();
+    renderOptions();
+    drawModel();
+    $('editor').close();
+    notify('服を保存しました');
+  } finally { submit.disabled = false; }
+};
+
+function lookupCatalog(code) {
+  return Object.hasOwn(uniformCatalog,code) ? uniformCatalog[code] : null;
+}
+
+function findCode(input) {
+  const code = input.trim();
+  if (!code) return;
+  const found = items.find(item => item.code === code);
+  const catalogItem = lookupCatalog(code);
+  if (codeFromEditor && found && found.id !== editing?.id) {
+    $('codeStatus').textContent = 'このIDは別の服に登録済みです。クローゼットから登録済みの服を開けます。';
+    return;
+  }
+  if (codeFromEditor && !catalogItem) {
+    $('codeStatus').textContent = '見本カタログにないIDです。服の情報を確認してください。';
+    return;
+  }
+  $('codeDialog').close();
+  if (codeFromEditor) applyCatalogItem(catalogItem);
+  else if (found) showDetail(found);
+  else openEditor(null,code,catalogItem);
+}
+
+$('add').onclick = () => openEditor(null);
+$('edit').onclick = () => { $('detail').close(); openEditor(active); };
+$('tryOn').onclick = () => { $('detail').close(); $(active.type).value = active.id; if (['top','bottom'].includes(active.type)) $('dress').value = ''; switchPage('studio'); };
+for (const page of Object.keys(pages)) $(page+'Tab').onclick = () => switchPage(page);
+const demoCopy = {
+  'ログイン':'ログイン画面の見本です。この試作品ではゲストとして利用できま��。',
+  'アカウント作成':'アカウント登録の見本です。この画面で個人情報を入力する必要はありません。',
+  'インポート':'手持ち服のデータを読み込む機能の見本です。登録済みのデータはそのままです。',
+  'エクスポート':'手持ち服のデータを書き出す機能の見本です。ファイルの作成は本実装で行います。'
+};
+for (const button of document.querySelectorAll('[data-demo]')) {
+  button.onclick = () => {
+    const name = button.dataset.demo;
+    $('demoTitle').textContent = name;
+    $('demoText').textContent = demoCopy[name];
+    $('settingsDemo').showModal();
+  };
+}
+document.querySelectorAll('[data-close]').forEach(button => button.onclick = () => button.closest('dialog').close());
+let scannerStream;
+let scanGeneration = 0;
+
+function stopCamera() {
+  scanGeneration++;
+  scannerStream?.getTracks().forEach(track => track.stop());
+  scannerStream = null;
+  $('qrVideo').srcObject = null;
+  $('qrVideo').hidden = true;
+}
+
+function openScanner(fromEditor) {
+  codeFromEditor = fromEditor;
+  $('codeForm').reset();
+  $('codeStatus').textContent = '';
+  $('codeDialog').showModal();
+}
+
+function getDetector() {
+  try { return new BarcodeDetector({formats:['qr_code']}); }
+  catch { return null; }
+}
+
+function matchDemoQr(pixels,width,height) {
+  let left=width,top=height,right=-1,bottom=-1;
+  const dark = (x,y) => {
+    const index = (y*width+x)*4;
+    return pixels[index+3] > 127 && pixels[index]+pixels[index+1]+pixels[index+2] < 330;
+  };
+  for (let y=0;y<height;y++) for (let x=0;x<width;x++) {
+    if (!dark(x,y)) continue;
+    left=Math.min(left,x); right=Math.max(right,x);
+    top=Math.min(top,y); bottom=Math.max(bottom,y);
+  }
+  const w=right-left+1,h=bottom-top+1;
+  if (Math.min(w,h)<21 || Math.abs(w-h)>Math.max(w,h)*.08) return '';
+  let observed = Array.from({length:21},(_,y) =>
+    Array.from({length:21},(_,x) => dark(Math.floor(left+(x+.5)*w/21),Math.floor(top+(y+.5)*h/21)) ? '1' : '0').join('')
+  );
+  const patterns = Object.entries(demoQrPatterns);
+  for (let rotation=0;rotation<4;rotation++) {
+    const match = patterns.find(([,rows]) => rows.every((row,y) => row === observed[y]));
+    if (match) return match[0];
+    observed = Array.from({length:21},(_,y) => Array.from({length:21},(_,x) => observed[20-x][y]).join(''));
+  }
+  return '';
+}
+
+function inspectQrImage(image) {
+  const canvas = document.createElement('canvas');
+  const scale = Math.min(1,480/Math.max(image.width,image.height));
+  canvas.width = Math.max(1,Math.round(image.width*scale));
+  canvas.height = Math.max(1,Math.round(image.height*scale));
+  const ctx = canvas.getContext('2d',{willReadFrequently:true});
+  ctx.drawImage(image,0,0,canvas.width,canvas.height);
+  const {width,height} = canvas;
+  const pixels = ctx.getImageData(0,0,width,height).data;
+  const fullMatch = matchDemoQr(pixels,width,height);
+  if (fullMatch) return fullMatch;
+  // The printable labels have a clear horizontal gap between the QR and its caption.
+  let first = -1;
+  for (let y=0;y<height;y++) {
+    const row = pixels.subarray(y*width*4,(y+1)*width*4);
+    const ink = row.some((_,i) => i%4===0 && row[i+3]>127 && row[i]+row[i+1]+row[i+2]<330);
+    if (ink && first<0) first=y;
+    if (!ink && first>=0) {
+      return matchDemoQr(pixels.subarray(0,y*width*4),width,y);
+    }
+  }
+  return '';
+}
+
+$('openCode').onclick = () => openScanner(false);
+$('scanEditor').onclick = () => openScanner(true);
+$('codeDialog').addEventListener('close',stopCamera);
+$('codeForm').onsubmit = event => { event.preventDefault(); findCode($('codeText').value); };
+$('sampleCode').onclick = () => {
+  const pattern = demoQrPatterns['MAT-S-T'];
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 145;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = 'white';
+  ctx.fillRect(0,0,145,145);
+  ctx.fillStyle = 'black';
+  pattern.forEach((row,y) => [...row].forEach((bit,x) => {
+    if (bit === '1') ctx.fillRect((x+4)*5,(y+4)*5,5,5);
+  }));
+  const code = inspectQrImage(canvas);
+  if (code) findCode(code);
+};
+$('scanPhoto').onclick = () => $('qrFile').click();
+$('qrFile').onchange = async () => {
+  const file = $('qrFile').files[0];
+  if (!file) return;
+  $('qrFile').value = '';
+  const generation = scanGeneration;
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(file);
+    let code = '';
+    try { code = (await getDetector()?.detect(bitmap))?.[0]?.rawValue || ''; } catch {}
+    code ||= inspectQrImage(bitmap);
+    if (generation !== scanGeneration || !$('codeDialog').open) return;
+    if (code) findCode(code);
+    else $('codeStatus').textContent = 'QRが見つかりませんでした。見本PNGをそのまま選ぶか、IDを入力してください。';
+  } catch {
+    if (generation === scanGeneration) $('codeStatus').textContent = '画像を開けませんでした。PNGまたはJPEGを試してください。';
+  } finally { bitmap?.close(); }
+};
+
+$('scanCamera').onclick = async () => {
+  stopCamera();
+  const detector = getDetector();
+  if (!detector || !navigator.mediaDevices?.getUserMedia) {
+    $('codeStatus').textContent = 'この環境ではカメラ読み取りを利用できません。QR画像を選ぶか、見本QRを読み取ってください。';
+    return;
+  }
+  const generation = scanGeneration;
+  const video = $('qrVideo');
+  const current = () => generation === scanGeneration && $('codeDialog').open;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+    if (!current()) { stream.getTracks().forEach(track => track.stop()); return; }
+    scannerStream = stream;
+    video.srcObject = stream;
+    video.hidden = false;
+    await video.play();
+    $('codeStatus').textContent = 'QRをカメラに向けてください。';
+    while (current()) {
+      const [first] = await detector.detect(video);
+      if (!current()) break;
+      if (first) { stopCamera(); findCode(first.rawValue); break; }
+      await new Promise(resolve => setTimeout(resolve,180));
+    }
+  } catch {
+    if (!current()) return;
+    stopCamera();
+    $('codeStatus').textContent = 'カメラを利用できませんでした。QR画像を選んでください。';
+  }
+};
+
+const palettes = {
+  neutral: {colors:['#ece2c9','#9ca58e','#566e75'], names:'生成り、セージ、ブルーグレー', pick:'生成りのライトジャケット。色のあるトップスにも合わせやすい候補です。'},
+  spring: {colors:['#f29d85','#f1d76f','#95b966'], names:'コーラル、明るい黄、若草色', pick:'コーラルのカーディガン。顔まわりに明るい暖色を足す組み合わせです。'},
+  summer: {colors:['#a99abb','#bad0e1','#ba829b'], names:'ラベンダー、淡い青、ローズ', pick:'ラベンダーのカーディガン。グレーや淡いデニムとやわらかく合わせられます。'},
+  autumn: {colors:['#a95c43','#b38a38','#6d7651'], names:'テラコッタ、マスタード、オリーブ', pick:'オリーブのシャツジャケット。生成りやブラウンと落ち着いた配色にできます。'},
+  winter: {colors:['#b5205a','#234da2','#222836'], names:'青みピンク、鮮やかな青、黒に近い紺', pick:'鮮やかな青のジャケット。白やチャコールとコントラストを付ける組み合わせです。'}
+};
+
+function drawPalette() {
+  const palette = palettes[$('palette').value];
+  $('swatches').replaceChildren(...palette.colors.map(color => {
+    const swatch = document.createElement('span');
+    swatch.className = 'swatch';
+    swatch.style.background = color;
+    return swatch;
+  }));
+  const names = document.createElement('small');
+  names.className = 'muted';
+  names.textContent = palette.names;
+  $('swatches').append(names);
+  $('swatches').setAttribute('aria-label','配色見本：' + palette.names);
+}
+
+$('suggest').onclick = () => {
+  const palette = palettes[$('palette').value];
+  const outfit = ($('dress').value ? ['dress','outer'] : ['top','bottom','outer']).map(type => items.find(item => item.id === $(type).value)).filter(Boolean);
+  const anchor = outfit.find(item => item.type === 'top') || outfit[0];
+  let suggestion = palette.pick;
+  if (anchor) {
+    const swatches = palette.colors.map(hex => [1,3,5].map(i => parseInt(hex.slice(i,i+2),16)));
+    const color = [1,3,5].map(i => parseInt(anchor.color.slice(i,i+2),16));
+    const distance = rgb => rgb.reduce((total,channel,i) => total + (channel-color[i])**2,0);
+    const closest = swatches.reduce((a,b) => distance(a) <= distance(b) ? a : b);
+    const match = palette.names.split('、')[swatches.indexOf(closest)];
+    const category = anchor.type === 'outer' ? 'トップス' : '羽織り';
+    suggestion = `${match}系の${category}。「${anchor.name}」の色に近い色を配色見本から選びました。`;
+  }
+  $('suggestion').textContent = '配色ルールによる提案　' + suggestion;
+};
+$('palette').onchange = () => {
+  drawPalette();
+  $('suggestion').textContent = '';
+};
+for (const id of ['top','bottom','outer','dress','socks','height','shape','figure','skin']) $(id).onchange = drawModel;
+for (const id of ['top','bottom','outer','dress','socks']) {
+  $(id).addEventListener('change', () => {
+    if (['top','bottom'].includes(id) && $(id).value && $('dress').value) {
+      $('dress').value = '';
+      drawModel();
+    }
+    $('suggestion').textContent = '';
+  });
+}
+const themes = {
+  pink: ['#fff5f8','#fffdfd','#ecd1dd','#a33461','#fbe6ee'],
+  lavender: ['#f8f5ff','#fffdfd','#ddd2ed','#704a9c','#efe6fa'],
+  blue: ['#f1f8ff','#fcfeff','#c8deec','#2e6484','#e0f0fa'],
+  green: ['#f3faf5','#fcfffd','#cde3d3','#38694f','#e1f3e8']
+};
+function applyTheme() {
+  const theme = $('theme').value;
+  ['paper','white','line','accent','stage'].forEach((name,i) =>
+    document.documentElement.style.setProperty('--'+name,themes[theme][i])
+  );
+  document.documentElement.style.setProperty('--focus',themes[theme][3]);
+}
+try {
+  const saved = localStorage.getItem('matoi-theme');
+  if (Object.hasOwn(themes,saved)) $('theme').value = saved;
+} catch {}
+$('theme').onchange = () => {
+  applyTheme();
+  renderCloset();
+  try { localStorage.setItem('matoi-theme',$('theme').value); } catch {}
+};
+applyTheme();
+drawPalette();
+renderCloset();
+renderOptions();
+if (items.some(item => item.id === 'tee')) $('top').value = 'tee';
+if (items.some(item => item.id === 'denim')) $('bottom').value = 'denim';
+drawModel();
+</script>
+</body>
+</html>
