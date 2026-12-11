@@ -561,6 +561,7 @@ function findCode(input) {
     $('codeStatus').textContent = '見本カタログにないIDです。服の情報を確認してください。';
     return;
   }
+  stopCamera();
   $('codeDialog').close();
   if (codeFromEditor) applyCatalogItem(catalogItem);
   else if (found) showDetail(found);
@@ -738,13 +739,16 @@ $('scanCamera').onclick = async () => {
     await video.play();
     if (!current()) return;
     $('codeStatus').textContent = 'QRをカメラに向けてください。';
+    let lastCode = '';
     while (current()) {
       let code = '';
       try { code = (await detector?.detect(video))?.[0]?.rawValue || ''; }
       catch { detector = null; }
       if (!current()) break;
       code ||= inspectQrImage(video, canvas);
-      if (code) { stopCamera(); findCode(code); break; }
+      if (code && code !== lastCode) findCode(code);
+      lastCode = code;
+      if (!current()) break;
       await new Promise(resolve => setTimeout(resolve,180));
     }
   } catch {
