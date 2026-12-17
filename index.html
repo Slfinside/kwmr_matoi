@@ -51,11 +51,12 @@ main{padding-top:25px;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 <div class="panel model-panel"><div class="model-wrap"><canvas id="model" class="model" width="480" height="560" role="img" aria-label="服の着用イメージ"></canvas></div></div>
 <div class="panel"><h2>組み合わせを選ぶ</h2><div class="fields">
 <label>トップス<select id="top"></select></label><label>ボトムス<select id="bottom"></select></label><label>羽織り<select id="outer"></select></label><label>ワンピース<select id="dress"></select></label><label>靴下<select id="socks"></select></label>
-</div><h3 class="settings-title">モデルと配色</h3><div class="fields">
+</div><h3 class="settings-title">モデルの体型と肌色</h3><div class="fields">
 <label>骨格イメージ<select id="shape"><option value="straight">ストレート</option><option value="wave">ウェーブ</option><option value="natural">ナチュラル</option></select></label>
 <label>モデル<select id="figure"><option value="female">女性</option><option value="male">男性</option></select></label>
 <label>肌色<select id="skin"><option value="#e6bb9f">ライト</option><option value="#bb8667">ミディアム</option><option value="#815647">ディープ</option></select></label>
 <label>身長の目安<select id="height"><option value="150">150 cm</option><option value="160" selected>160 cm</option><option value="170">170 cm</option><option value="180">180 cm</option></select></label>
+</div><h3 class="settings-title">合いそうな色を考える</h3><div class="fields">
 <label>パーソナルカラー<select id="palette"><option value="neutral">指定なし</option><option value="spring">イエベ春</option><option value="summer">ブルベ夏</option><option value="autumn">イエベ秋</option><option value="winter">ブルベ冬</option></select></label>
 </div><div id="swatches" class="palette-preview" role="img"></div>
 <button id="suggest">合いそうな服を提案</button><p id="suggestion" class="status" aria-live="polite"></p><small class="muted">骨格は見た目のイメージです。服の色は登録した色で表示し、提案色はパーソナルカラーに合わせて切り替わります。</small></div>
